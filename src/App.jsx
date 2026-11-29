@@ -104,7 +104,11 @@ export default function App() {
         await Promise.all(keys.map((key) => caches.delete(key)))
       }
     } finally {
-      window.location.replace('https://www.google.com/')
+      if (import.meta.env.MODE === 'android' && window.Capacitor?.Plugins?.App) {
+        await window.Capacitor.Plugins.App.exitApp()
+      } else {
+        window.location.replace('https://www.google.com/')
+      }
     }
   }
 

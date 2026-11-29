@@ -221,7 +221,7 @@ function urlBase64ToUint8Array(value) {
 }
 
 export async function enablePushNotifications({ audience = 'guest', adminKey = '' } = {}) {
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) throw new Error('push-not-supported')
+  if (import.meta.env.MODE === 'android' || !('Notification' in window) || !('serviceWorker' in navigator)) throw new Error('push-not-supported')
   const config = await requestJson('/api/v1/notifications/config')
   if (!config.configured || !config.vapidPublicKey) throw new Error('push-not-configured')
   const permission = await Notification.requestPermission()
