@@ -137,7 +137,7 @@
 .support-sheet .icon-button { border-color: #ead8c8; background: rgba(255,255,255,.72); color: #8b6f57; }
 .support-sheet .support-sheet-body { margin-top: 18px; color: #6f5b4c; font-size: 12px; line-height: 1.7; }
 .support-sheet .tag-row.large { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
-.support-sheet .tag-row.large span { padding: 7px 10px; border-radius: 9px; background: rgba(255,255,255,.68); color: #a56835; font-size: 11px; font-weight: 700; }
+.support-sheet .tag-row.large > span { padding: 7px 10px; border-radius: 9px; background: rgba(255,255,255,.68); color: #a56835; font-size: 11px; font-weight: 700; }
 .support-sheet .support-deadline { margin-top: 16px; padding: 11px; border-color: #ead8c8; background: rgba(255,255,255,.58); color: #8b6f57; }
 .support-sheet .support-deadline svg { color: #d58b45; }
 .support-sheet .support-deadline strong { color: #4d3424; }
@@ -167,7 +167,7 @@
 .warm-sheet .sheet-facts div { border-color: rgba(62,36,26,.12); }
 .warm-sheet .sheet-facts span { color: #806b59; }
 .warm-sheet .guide-list > div > span { background: #fff3df; color: #e27825; }
-.warm-sheet .tag-row span { background: rgba(255,255,255,.58); color: #6c513c; }
+.warm-sheet .tag-row > span { background: rgba(255,255,255,.58); color: #6c513c; }
 .warm-sheet .sheet-warning,
 .notice-sheet .sheet-warning { border-color: rgba(226,120,37,.24); background: rgba(255,255,255,.44); color: #815126; }
 .warm-sheet .secondary-action { border-color: rgba(62,36,26,.14); background: rgba(255,255,255,.56); color: #6c513c; }

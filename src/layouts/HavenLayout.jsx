@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import OriginalSurface from '../components/OriginalSurface.jsx'
 import Artwork from '../components/Artwork.jsx'
 import { Bell, ExternalLink } from 'lucide-react'
@@ -8,6 +9,7 @@ import JobSearchFab from '../components/JobSearchFab.jsx'
 import Mascot from '../components/Mascot.jsx'
 
 export default function HavenLayout({ onQuickExit, onNotice }) {
+  const paper = usePalettePaper()
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
   const hasOwnHeader = pathname === '/chat' || pathname === '/shelters'
@@ -21,6 +23,7 @@ export default function HavenLayout({ onQuickExit, onNotice }) {
 
   return (
     <div className={`app-shell route-${pathname.slice(1) || 'home'}`}>
+      {isSupport && paper}
       {isHome && <OriginalSurface ink=".brand-name, .home-section-heading > div > *, .home-section-heading > small, .shelter-visit-note, .empty-state > *" />}
       {!hasOwnHeader && (
         <Header className="topbar">

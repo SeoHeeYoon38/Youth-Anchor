@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import Artwork from '../components/Artwork.jsx'
 import { useMemo, useState } from 'react'
 import { ChevronRight, LocateFixed, MapPin, SlidersHorizontal, X } from 'lucide-react'
@@ -17,6 +18,7 @@ import {
 import { formatDistance } from '../utils.js'
 
 export default function SheltersPage({ shelters, position, locationMessage, locateMe, locating, onSelectShelter }) {
+  const paper = usePalettePaper()
   const [viewMode, setViewMode] = useState('map')
   const [viewTouched, setViewTouched] = useState(false)
   const [filterOpen, setFilterOpen] = useState(true)
@@ -69,19 +71,20 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
 
         <div className="map-controls">
           <div className="segmented-control" aria-label="보기 방식">
-            <button className={viewTouched && viewMode === 'map' ? 'active' : ''} onClick={() => { setViewMode('map'); setViewTouched(true) }}>지도</button>
-            <button className={viewTouched && viewMode === 'list' ? 'active' : ''} onClick={() => { setViewMode('list'); setViewTouched(true) }}>목록</button>
+            <button className={viewTouched && viewMode === 'map' ? 'active' : ''} onClick={() => { setViewMode('map'); setViewTouched(true) }}>{paper}<span>지도</span></button>
+            <button className={viewTouched && viewMode === 'list' ? 'active' : ''} onClick={() => { setViewMode('list'); setViewTouched(true) }}>{paper}<span>목록</span></button>
           </div>
           <button className={(isFilterActive(filter) || (filterTouched && filterOpen)) ? 'filter-button condition-button active' : 'filter-button condition-button'} onClick={() => { setFilterOpen((open) => !open); setFilterTouched(true) }} aria-expanded={filterOpen}>
-            <SlidersHorizontal size={14} /><span>조건{isFilterActive(filter) ? ` · ${describeFilter(filter)}` : ''}</span>
+            {paper}<SlidersHorizontal size={14} /><span>조건{isFilterActive(filter) ? ` · ${describeFilter(filter)}` : ''}</span>
           </button>
           <button className={locating || position ? 'filter-button active' : 'filter-button'} onClick={locateMe} disabled={locating} aria-pressed={Boolean(position)}>
-            <LocateFixed size={14} className={locating ? 'spin' : ''} /> 내 위치
+            {paper}<LocateFixed size={14} className={locating ? 'spin' : ''} /><span>내 위치</span>
           </button>
         </div>
 
         {filterOpen && (
           <div className="filter-panel page-enter">
+            {paper}
             <div className="filter-group">
               <span className="filter-group-label">이용 대상</span>
               <div className="filter-row" role="group" aria-label="이용 대상">
@@ -95,7 +98,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
                       audience: current.audience === item ? '전체' : item
                     }))}
                   >
-                    {item}
+                    {paper}<span>{item}</span>
                   </button>
                 ))}
               </div>
@@ -113,7 +116,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
                       type: current.type === item ? '전체' : item
                     }))}
                   >
-                    {item}
+                    {paper}<span>{item}</span>
                   </button>
                 ))}
               </div>

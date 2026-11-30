@@ -1,5 +1,5 @@
 import workletUrl from './palette.worklet.js?worker&url'
-import { layers, readGradient } from './paletteImages.js'
+import { layers, paintGradient, readGradient } from './paletteImages.js'
 import { colorChannels, inkFilter } from './originalInk.js'
 
 let worklet
@@ -68,6 +68,34 @@ function fieldPaint(element, style) {
   return filter ? 'filter:' + filter + '!important' : ''
 }
 
+// Samsung can recolor CSS images even after a solid fill or gradient was restored.
+// The opt-in controls draw their original paper in a real canvas, underneath live text.
+const paperKeys = new WeakMap()
+function drawPaper(canvas, host, style) {
+  const hasGradient = style.backgroundImage !== 'none'
+  if (!hasGradient && transparent(style.backgroundColor)) return false
+  const width = hasGradient ? host.clientWidth : 1
+  const height = hasGradient ? host.clientHeight : 1
+  if (!width || !height) return false
+  const key = [style.backgroundColor, style.backgroundImage, width, height].join('|')
+  if (paperKeys.get(canvas) === key) return true
+  // A CSS background ending in a base color can serialize as "gradient(...), none".
+  const gradients = layers(style.backgroundImage).filter(layer => layer !== 'none').map(readGradient)
+  if (gradients.some(gradient => !gradient)) return false
+  if (host.scrollTop) canvas.style.transform = 'translateY(' + host.scrollTop + 'px)'
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return false
+  const scale = Math.min(1, 320 / Math.max(width, height))
+  canvas.width = Math.max(1, Math.round(width * scale))
+  canvas.height = Math.max(1, Math.round(height * scale))
+  ctx.fillStyle = style.backgroundColor
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.scale(canvas.width / width, canvas.height / height)
+  for (const gradient of gradients.reverse()) paintGradient(ctx, width, height, gradient)
+  paperKeys.set(canvas, key)
+  return true
+}
+
 function paints(element, style, pseudo, brushes) {
   if (style.display === 'none' || (pseudo && ['none','normal'].includes(style.content))) return ''
   if (!pseudo && element.matches('svg.lucide')) {
@@ -81,7 +109,14 @@ function paints(element, style, pseudo, brushes) {
   const paper = !transparent(style.backgroundColor)
   // Existing canvas-backed surfaces already restore both their backgrounds and lettering.
   if (!pseudo && element.querySelector(':scope > canvas.original-surface')) return ''
+  const canvas = !pseudo && element.querySelector(':scope > canvas.palette-paper')
+  const canvasReady = canvas && drawPaper(canvas, element, style)
   const borders = borderLayers(style)
+  if (ink && !pseudo && !element.childElementCount && !paper && !borders.length &&
+      style.backgroundImage === 'none' && element.closest('.support-view, .support-sheet, .map-controls, .filter-panel')) {
+    const filter = inkFilter(style.color)
+    if (filter) return 'filter:' + (style.filter === 'none' ? '' : style.filter + ' ') + filter + '!important'
+  }
   if (!ink && !paper && !borders.length && style.backgroundImage === 'none') return ''
   const originals = layers(style.backgroundImage)
   const properties = []
@@ -90,6 +125,10 @@ function paints(element, style, pseudo, brushes) {
   function add(image, metrics) {
     images.push(image)
     metrics.forEach((value, i) => layout[i].push(value))
+  }
+  if (canvasReady) {
+    properties.push('background-color:transparent', 'isolation:isolate')
+    if (style.position === 'static') properties.push('position:relative')
   }
   if (borders.length) {
     properties.push('border-color:transparent')
@@ -103,7 +142,7 @@ function paints(element, style, pseudo, brushes) {
   }
   const originalLayout = shapes.map(key => layers(style[key]))
   originals.forEach((layer, i) => {
-    if (layer === 'none') return
+    if (canvasReady || layer === 'none') return
     const gradient = brushes && !element.closest('a[href]') && i < 4 && readGradient(layer)
     if (gradient) {
       properties.push('--haven-gradient-' + i + ':' + JSON.stringify(gradient))
@@ -111,16 +150,16 @@ function paints(element, style, pseudo, brushes) {
     }
     add(layer, originalLayout.map(values => values[i % values.length]))
   })
-  if (paper) {
+  if (paper && !canvasReady) {
     const image = swatch(style.backgroundColor)
     if (!image) return ''
     properties.push('background-color:transparent')
     const clips = originalLayout[0]
     add(image, [clips[(originals.length - 1) % clips.length], ...fullLayer.slice(1)])
   }
-  if (!images.length) return ''
-  properties.push('background-image:' + images.join(','))
-  layout.forEach((values,i) => properties.push(names[i] + ':' + values.join(',')))
+  if (!images.length && !canvasReady) return ''
+  properties.push('background-image:' + (images.join(',') || 'none'))
+  if (images.length) layout.forEach((values,i) => properties.push(names[i] + ':' + values.join(',')))
   return properties.map(s => s + '!important').join(';')
 }
 
@@ -202,6 +241,7 @@ function watch(root, brushes) {
   const changes = new MutationObserver(records => {
     let refresh = false
     for (const record of records) {
+      if (record.target instanceof HTMLCanvasElement) continue
       if (record.type === 'childList') {
         record.removedNodes.forEach(n => visit(n, false))
         record.addedNodes.forEach(n => visit(n, true))
@@ -216,12 +256,20 @@ function watch(root, brushes) {
   const fieldChanged = e => {
     if (e.target instanceof Element && e.target.matches(nativeFields)) schedule([e.target])
   }
+  // Keep the sheet's paper pinned to its scrollport while a long notice scrolls.
+  const pinPaper = event => {
+    if (!event.target.matches?.('.support-sheet')) return
+    const canvas = event.target.querySelector(':scope > canvas.palette-paper')
+    if (canvas) canvas.style.transform = 'translateY(' + event.target.scrollTop + 'px)'
+  }
+  root.addEventListener('scroll', pinPaper, true)
   root.addEventListener('input', fieldChanged)
   root.addEventListener('select', fieldChanged)
   const refresh = () => schedule(visible)
   for (const event of ['focusin','focusout','change','pointerup','transitionend']) root.addEventListener(event, refresh)
   window.addEventListener('resize', refresh)
   return () => {
+    root.removeEventListener('scroll', pinPaper, true)
     root.removeEventListener('input', fieldChanged)
     root.removeEventListener('select', fieldChanged)
     intersection.disconnect(); changes.disconnect(); cancelAnimationFrame(frame)
