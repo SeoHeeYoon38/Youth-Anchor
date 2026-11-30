@@ -5,7 +5,7 @@ import vectors from 'virtual:original-art'
 const bitmaps = new Map()
 export function originalBitmap(src) {
   const path = src.split('?')[0]
-  const url = vectors[path] || (/^\/(?:figma\/|icons\/|gaon-)[\w/.-]+\.png$/.test(path) ? src : null)
+  const url = vectors[path] || (/^\/(?:figma\/|icons\/|gaon-|haven-2-5d-)[\w/.-]+\.png$/.test(path) ? src : null)
   if (!url) throw new Error('Unknown artwork')
   if (!bitmaps.has(url)) {
     const bitmap = fetch(url).then(async response => {

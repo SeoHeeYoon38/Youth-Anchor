@@ -1,36 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useOriginalColors } from '../originalColors.js'
 
-const namespace = 'http://www.w3.org/2000/svg'
-
-// Set the ink after the browser paints the glyph alpha. Text stays selectable,
-// wraps normally, and keeps its accessible name and native focus behavior.
-function inkFilter(color) {
-  const channels = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
-  if (!channels) return ''
-  const rgb = channels.slice(1).map(Number)
-  const id = 'haven-ink-' + rgb.join('-')
-  if (!document.getElementById(id)) {
-    let definitions = document.getElementById('haven-original-inks')
-    if (!definitions) {
-      definitions = document.createElementNS(namespace, 'svg')
-      definitions.id = 'haven-original-inks'
-      definitions.setAttribute('width', '0')
-      definitions.setAttribute('height', '0')
-      definitions.setAttribute('aria-hidden', 'true')
-      definitions.style.position = 'absolute'
-      document.body.append(definitions)
-    }
-    const filter = document.createElementNS(namespace, 'filter')
-    filter.id = id
-    filter.setAttribute('color-interpolation-filters', 'sRGB')
-    const matrix = document.createElementNS(namespace, 'feColorMatrix')
-    matrix.setAttribute('values', rgb.map(channel => '0 0 0 0 ' + channel / 255).join(' ') + ' 0 0 0 1 0')
-    filter.append(matrix)
-    definitions.append(filter)
-  }
-  return 'url(#' + id + ')'
-}
+import { inkFilter } from '../originalInk.js'
 
 // These surfaces use a solid color or one linear gradient with explicit stops.
 function paintBackground(canvas, ctx, host, bounds) {
