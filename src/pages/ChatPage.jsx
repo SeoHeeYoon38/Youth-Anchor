@@ -1,9 +1,9 @@
 import OriginalSurface from '../components/OriginalSurface.jsx'
 import Artwork from '../components/Artwork.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, LockKeyhole, Navigation, Phone, Power } from 'lucide-react'
+import { ChevronRight, Navigation } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import DragBackHeader from '../components/DragBackHeader.jsx'
+import ChatHeader from '../components/ChatHeader.jsx'
 import { connectChatRoom, createChatRoom, requestChatReply } from '../api.js'
 import { quickReplies } from '../data.js'
 
@@ -168,13 +168,7 @@ export default function ChatPage({ onRoomChange, onQuickExit }) {
   return (
     <div className="view chat-view page-enter">
       <OriginalSurface ink=".time-marker, .chat-demo-note" />
-      <DragBackHeader className="chat-header">
-        <OriginalSurface ink="h1, .online-label" />
-        <span className="chat-header-call-icon" aria-hidden="true"><OriginalSurface ink="svg" /><Phone size={25} /></span>
-        <div><h1>AI 안내 가온</h1><span><i /> <b className="online-label">온라인</b></span></div>
-        <button className="exit-compact transition active:scale-95" onClick={onQuickExit} aria-label="긴급 종료"><OriginalSurface ink="svg, span" /><Power size={19} /> <span>긴급종료</span></button>
-      </DragBackHeader>
-      <div className="privacy-strip"><OriginalSurface ink="svg, span" /><LockKeyhole size={17} /> <span>대화는 익명으로 임시 저장되며 긴급 종료 시 즉시 삭제돼요.</span></div>
+      <ChatHeader title="AI 안내 가온" onQuickExit={onQuickExit} />
       <div className="messages" aria-live="polite">
         <div className="time-marker">오늘 · 익명 대화</div>
         {messages.map((message) => message.role === 'emote' ? (

@@ -80,6 +80,47 @@ try {
       throw new Error('Expected ' + selector + ' to paint ' + rgb.join(', '), {cause:error})
     })
   }
+  // Match the brush color and bounds of each restored icon to its light-mode SVG.
+  async function checkHeaderIcons(selectors) {
+    const references = []
+    for (const selector of selectors) {
+      const expected = await page.locator(selector + ' svg').evaluate(svg => {
+        const {width, height} = svg.getBoundingClientRect()
+        return {width, height, rgb:getComputedStyle(svg).color.match(/\d+/g).slice(0,3).map(Number)}
+      })
+      references.push({selector, expected})
+    }
+    await toggle(true)
+    for (const {selector, expected} of references) {
+      const glyph = page.locator(selector + ' .header-glyph > canvas')
+      await glyph.waitFor({state:'visible', timeout:10_000})
+      assert.ok(await glyph.evaluate((canvas, expected) => {
+        const {width, height} = canvas.getBoundingClientRect()
+        const pixels = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+        if (width !== expected.width || height !== expected.height) return false
+        for (let i=0; i<pixels.length; i+=4) {
+          if (pixels[i+3] === 255 && expected.rgb.every((value, j) => pixels[i+j] === value)) return true
+        }
+        return false
+      }, expected), selector)
+    }
+  }
+
+  for (const path of ['/chat','/legal/chat']) {
+    await navigate(path)
+    await checkHeaderIcons(['.chat-header-call-icon','.chat-header .exit-compact','.privacy-strip'])
+    await checkPaper('.chat-header-call-icon', [255,230,167])
+    await checkPaper('.chat-header i', [125,223,230])
+    await page.locator(path === '/chat' ? '.chat-message-mascot canvas.original-art' : '.legal-message-row.bot canvas.original-art').first().waitFor()
+    await toggle(false)
+    assert.equal(await page.locator('.header-glyph').count(), 0)
+  }
+  await navigate('/legal')
+  await checkHeaderIcons(['.feature-back','.feature-exit'])
+  await page.locator('canvas.original-art.legal-picker-symbol').waitFor()
+  await toggle(false)
+  assert.equal(await page.locator('img.legal-picker-symbol').isVisible(), true)
+  console.log('Chat, privacy and legal header icons: passed')
   noticeSummary = '신청 대상과 지원 내용을 안내합니다. '.repeat(100)
   await navigate('/support')
   const tabs = page.getByRole('tablist', {name:'지원 분야'})
