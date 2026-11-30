@@ -1,3 +1,4 @@
+import { useOriginalColors } from './originalColors.js'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { deleteChatRoom, enablePushNotifications, ensureGuestSession, fetchNotices, fetchShelters } from './api.js'
@@ -19,6 +20,16 @@ import { LegalChatPage, LegalHomePage } from './pages/LegalPage.jsx'
 import { distanceKm } from './utils.js'
 
 export default function App() {
+  const originalColors = useOriginalColors()
+  useEffect(() => {
+    if (!originalColors) return
+    let active = true
+    let stop
+    import('./appPalette.js').then(({ observeAppPalette }) => {
+      if (active) stop = observeAppPalette(document.getElementById('root'))
+    })
+    return () => { active = false; stop?.() }
+  }, [originalColors])
   const [position, setPosition] = useState(null)
   const [shelterItems, setShelterItems] = useState([])
   const [supportItems, setSupportItems] = useState([])
