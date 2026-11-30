@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import Artwork from '../components/Artwork.jsx'
 import { CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, LockKeyhole, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -86,6 +87,7 @@ function readDiaryPhoto(file) {
 }
 
 function DiaryShell({ title = '내 일기장', onQuickExit, backTo = '/home', scrollKey, children }) {
+  const paper = usePalettePaper()
   const { pathname } = useLocation()
   const shellRef = useRef(null)
   const screenClass = pathname === '/diary/new' ? 'diary-shell-entry' : pathname === '/diary/checklist' ? 'diary-shell-checklist' : 'diary-shell-calendar'
@@ -97,6 +99,7 @@ function DiaryShell({ title = '내 일기장', onQuickExit, backTo = '/home', sc
 
   return (
     <div className={`feature-shell diary-shell ${screenClass}`} ref={shellRef}>
+      {paper}
       <FeatureHeader title={title} onQuickExit={onQuickExit} backTo={backTo} />
       <main className="diary-main">{children}</main>
       {showNavigation && <><JobSearchFab key={pathname} /><BottomNav warm /></>}
@@ -105,11 +108,13 @@ function DiaryShell({ title = '내 일기장', onQuickExit, backTo = '/home', sc
 }
 
 function DiaryTabs({ active }) {
+  const paper = usePalettePaper()
   const navigate = useNavigate()
   return (
     <nav className="diary-tabs" aria-label="일기장 메뉴">
-      <button type="button" className={active === 'calendar' ? 'active' : ''} onClick={() => navigate('/diary')}><CalendarDays size={19} />캘린더</button>
-      <button type="button" className={active === 'tasks' ? 'active' : ''} onClick={() => navigate('/diary/checklist')}><ClipboardCheck size={21} />체크리스트</button>
+      {paper}
+      <button type="button" className={active === 'calendar' ? 'active' : ''} onClick={() => navigate('/diary')}>{paper}<CalendarDays size={19} /><span>캘린더</span></button>
+      <button type="button" className={active === 'tasks' ? 'active' : ''} onClick={() => navigate('/diary/checklist')}>{paper}<ClipboardCheck size={21} /><span>체크리스트</span></button>
     </nav>
   )
 }
@@ -143,18 +148,21 @@ function formatDiaryDate(dateKey) {
 }
 
 function DiaryEntrySheet({ entry, onClose, onEdit }) {
+  const paper = usePalettePaper()
   const sheet = usePullDown(onClose)
   return (
     <div className="diary-entry-backdrop" role="presentation" onMouseDown={onClose}>
       <section ref={sheet} className="diary-entry-sheet" role="dialog" aria-modal="true" aria-labelledby="diary-entry-title" onMouseDown={(event) => event.stopPropagation()}>
+        {paper}
         <div className="diary-entry-handle"><Artwork src={`${DIARY_ASSET_ROOT}/sheet/asset-1.svg`} alt="" /></div>
         <header>
           <h2 id="diary-entry-title">{formatDiaryDate(entry.date)}</h2>
         </header>
         <div className="diary-entry-preview">
+          {paper}
           {entry.photo ? <img className="diary-entry-photo" src={entry.photo} alt="첨부 사진" /> : <DiaryVisual entry={entry} />}
           <p>{entry.text || '오늘의 마음을 기록했어요.'}</p>
-          <button type="button" onClick={onEdit} aria-label={`${formatDiaryDate(entry.date)} 기록 수정`}><Artwork src={`${DIARY_ASSET_ROOT}/sheet/asset-5.svg`} alt="" /></button>
+          <button type="button" onClick={onEdit} aria-label={`${formatDiaryDate(entry.date)} 기록 수정`}>{paper}<Artwork src={`${DIARY_ASSET_ROOT}/sheet/asset-5.svg`} alt="" /></button>
         </div>
       </section>
     </div>
@@ -162,6 +170,7 @@ function DiaryEntrySheet({ entry, onClose, onEdit }) {
 }
 
 export function DiaryHomePage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const navigate = useNavigate()
   const [cursor, setCursor] = useState(() => new Date())
   const [entries, setEntries] = useState(() => readJson(DIARY_KEY, []))
@@ -193,21 +202,23 @@ export function DiaryHomePage({ onQuickExit }) {
       <section className="diary-intro"><small>HAVEN / MY DIARY</small><h1>하루를 남기고, 마음을 돌봐요</h1><p>어떤 마음이든 괜찮아요. 나만의 속도로 기록해요.</p></section>
       <DiaryTabs active="calendar" />
       <section className="diary-calendar-card">
-        <div className="diary-calendar-head"><button type="button" onClick={() => changeMonth(-1)} aria-label="이전 달"><ChevronLeft size={18} /></button><h2>{year}년 {month + 1}월</h2><button type="button" onClick={() => changeMonth(1)} aria-label="다음 달"><ChevronRight size={18} /></button><span>이번 달 기록 {monthEntries.length}일</span></div>
-        <div className="diary-weekdays">{['일', '월', '화', '수', '목', '금', '토'].map((day) => <span key={day}>{day}</span>)}</div>
+        {paper}
+        <div className="diary-calendar-head"><button type="button" onClick={() => changeMonth(-1)} aria-label="이전 달"><ChevronLeft size={18} /></button><h2>{year}년 {month + 1}월</h2><button type="button" onClick={() => changeMonth(1)} aria-label="다음 달"><ChevronRight size={18} /></button><span>{paper}<span>이번 달 기록 {monthEntries.length}일</span></span></div>
+        <div className="diary-weekdays">{['일', '월', '화', '수', '목', '금', '토'].map((day) => <span key={day}>{paper}<span>{day}</span></span>)}{paper}</div>
         <div className="diary-days">
-          {Array.from({ length: firstDay }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
+          {Array.from({ length: firstDay }, (_, index) => <span key={`blank-${index}`} aria-hidden="true">{paper}</span>)}
           {Array.from({ length: daysInMonth }, (_, index) => {
             const day = index + 1
             const key = `${monthPrefix}-${String(day).padStart(2, '0')}`
             const entry = entryByDate.get(key)
             const isToday = key === toDateKey(new Date())
-            return <button type="button" key={key} className={isToday ? 'today' : ''} onClick={() => entry ? setSelectedEntry(entry) : navigate(`/diary/new?date=${key}`)}><span>{day}</span>{entry && (entry.photo ? <img className="diary-calendar-photo" src={entry.photo} alt="첨부 사진" /> : <DiaryVisual entry={entry} />)}</button>
+            return <button type="button" key={key} className={isToday ? 'today' : ''} onClick={() => entry ? setSelectedEntry(entry) : navigate(`/diary/new?date=${key}`)}>{paper}<span>{day}</span>{entry && (entry.photo ? <img className="diary-calendar-photo" src={entry.photo} alt="첨부 사진" /> : <DiaryVisual entry={entry} />)}</button>
           })}
-          {Array.from({ length: trailingDays }, (_, index) => <span key={`end-${index}`} aria-hidden="true" />)}
+          {Array.from({ length: trailingDays }, (_, index) => <span key={`end-${index}`} aria-hidden="true">{paper}</span>)}
+          {paper}
         </div>
       </section>
-      <button type="button" className="diary-primary" onClick={() => navigate('/diary/new')}><Pencil size={19} /> 오늘 마음 남기기</button>
+      <button type="button" className="diary-primary" onClick={() => navigate('/diary/new')}>{paper}<Pencil size={19} /><span>오늘 마음 남기기</span></button>
       <p className="diary-private"><LockKeyhole size={14} /> 이 기기에만 저장돼요. 지워도 불이익은 없어요.</p>
       {selectedEntry && <DiaryEntrySheet entry={selectedEntry} onClose={() => setSelectedEntry(null)} onEdit={() => navigate(`/diary/new?date=${selectedEntry.date}`)} />}
     </DiaryShell>
@@ -215,6 +226,7 @@ export function DiaryHomePage({ onQuickExit }) {
 }
 
 export function DiaryEntryPage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const navigate = useNavigate()
   const queryDate = new URLSearchParams(useLocation().search).get('date')
   const existingEntry = queryDate ? readJson(DIARY_KEY, []).find((entry) => entry.date === queryDate) : null
@@ -241,9 +253,10 @@ export function DiaryEntryPage({ onQuickExit }) {
           <h1>{step === 1 ? <>오늘 기분에 맞는 이모지를<br />선택해보세요</> : '오늘은 어떤 날인가요?'}</h1>
         </div>
         <section className={`diary-entry-panel step-${step}`}>
-          {step === 1 && <div className="diary-entry-choices"><div className="diary-emoji-grid">{CHARACTER_OPTIONS.map((item) => <button type="button" key={item.id} className={`diary-emoji-button character ${visual === item.id ? 'selected' : ''}`} onClick={() => setVisual(item.id)} aria-label={item.label}><Artwork src={`${DIARY_EMOJI_ROOT}/${item.icon}`} alt="" /></button>)}{MOODS.map((item) => <button type="button" key={item.id} className={`diary-emoji-button weather ${visual === `mood-${item.id}` ? 'selected' : ''}`} onClick={() => setVisual(`mood-${item.id}`)} aria-label={item.label}><MoodIcon moodId={item.id} /><span>{item.label}</span></button>)}</div></div>}
-          {step === 2 && <div className="diary-note-card diary-entry-form-card"><label className="diary-note-field"><Artwork src={`${DIARY_ASSET_ROOT}/entry-pencil.svg`} alt="" /><textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="내용을 입력해 주세요." /></label><label className="diary-photo"><input type="file" accept="image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setPreview(await readDiaryPhoto(file)); event.target.value = '' }} />{preview ? <img src={preview} alt="첨부 미리보기" /> : <><Artwork src={`${DIARY_ASSET_ROOT}/photo-placeholder.png`} alt="" /><span>사진을 첨부할 수 있어요</span></>}</label></div>}
-          <div className="diary-step-actions"><button type="button" className="diary-primary" onClick={() => step < 2 ? setStep(2) : save()}>{step === 2 ? '기록 완료' : '다음'}</button></div>
+          {paper}
+          {step === 1 && <div className="diary-entry-choices"><div className="diary-emoji-grid">{CHARACTER_OPTIONS.map((item) => <button type="button" key={item.id} className={`diary-emoji-button character ${visual === item.id ? 'selected' : ''}`} onClick={() => setVisual(item.id)} aria-label={item.label}>{paper}<Artwork src={`${DIARY_EMOJI_ROOT}/${item.icon}`} alt="" /></button>)}{MOODS.map((item) => <button type="button" key={item.id} className={`diary-emoji-button weather ${visual === `mood-${item.id}` ? 'selected' : ''}`} onClick={() => setVisual(`mood-${item.id}`)} aria-label={item.label}>{paper}<MoodIcon moodId={item.id} /><span>{item.label}</span></button>)}</div></div>}
+          {step === 2 && <div className="diary-note-card diary-entry-form-card">{paper}<label className="diary-note-field"><Artwork src={`${DIARY_ASSET_ROOT}/entry-pencil.svg`} alt="" /><textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="내용을 입력해 주세요." /></label><label className="diary-photo">{paper}<input type="file" accept="image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setPreview(await readDiaryPhoto(file)); event.target.value = '' }} />{preview ? <img src={preview} alt="첨부 미리보기" /> : <><Artwork src={`${DIARY_ASSET_ROOT}/photo-placeholder.png`} alt="" /><span>사진을 첨부할 수 있어요</span></>}</label></div>}
+          <div className="diary-step-actions"><button type="button" className="diary-primary" onClick={() => step < 2 ? setStep(2) : save()}>{paper}<span>{step === 2 ? '기록 완료' : '다음'}</span></button></div>
         </section>
       </div>
     </DiaryShell>
@@ -251,6 +264,7 @@ export function DiaryEntryPage({ onQuickExit }) {
 }
 
 export function DiaryChecklistPage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const [tasks, setTasks] = useState(() => readChecklist())
   const [newTask, setNewTask] = useState('')
   const [editingId, setEditingId] = useState(null)
@@ -306,8 +320,8 @@ export function DiaryChecklistPage({ onQuickExit }) {
     <DiaryShell title="체크리스트" onQuickExit={onQuickExit} backTo="/diary">
       <section className="diary-checklist-head"><small>HAVEN / MY CHECKLIST</small><h1>오늘 할 일을 천천히 정리해요</h1><p>작은 것부터 하나씩 체크해도 충분해요.</p></section>
       <DiaryTabs active="tasks" />
-      <div className="diary-add-task"><input value={newTask} onChange={(event) => setNewTask(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') add() }} placeholder="새 할 일을 입력해 주세요." /><button type="button" onClick={add} aria-label="체크리스트 추가"><Pencil size={21} aria-hidden="true" /></button></div>
-      <section className="diary-task-list">{tasks.length === 0 ? <div className="diary-empty"><ClipboardCheck size={36} /><strong>등록한 할 일이 없어요</strong><p>필요할 때 부담 없이 적어보세요.</p></div> : tasks.map((task) => <div className="diary-task-swipe" key={task.id}><div className="diary-task-row"><button type="button" className={`diary-task-check ${task.done ? 'done' : ''}`} onClick={() => toggle(task.id)} disabled={editingId !== null} aria-disabled={editingId !== null} aria-label={`${task.text} ${task.done ? '완료 취소' : '완료'}`}>{task.done && <Check size={22} strokeWidth={3} />}</button>{editingId === task.id ? <input className="diary-task-edit-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveEdit(task.id); if (event.key === 'Escape') setEditingId(null) }} autoFocus /> : <strong className={task.done ? 'done' : ''}>{task.text}</strong>}<button type="button" className="diary-task-edit" onClick={() => editingId === task.id ? saveEdit(task.id) : startEdit(task)} disabled={editingId !== null && editingId !== task.id} aria-label={`${task.text} 수정`}>{editingId === task.id ? <Check size={18} /> : <Artwork src={`${DIARY_ASSET_ROOT}/entry-pencil.svg`} alt="" />}</button></div><button type="button" className="diary-task-delete" onClick={() => remove(task.id)} aria-label={`${task.text} 삭제`}><Trash2 size={20} /><span>삭제</span></button></div>)}</section>
+      <div className="diary-add-task">{paper}<input value={newTask} onChange={(event) => setNewTask(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') add() }} placeholder="새 할 일을 입력해 주세요." /><button type="button" onClick={add} aria-label="체크리스트 추가">{paper}<Pencil size={21} aria-hidden="true" /></button></div>
+      <section className="diary-task-list">{paper}{tasks.length === 0 ? <div className="diary-empty"><ClipboardCheck size={36} /><strong>등록한 할 일이 없어요</strong><p>필요할 때 부담 없이 적어보세요.</p></div> : tasks.map((task) => <div className="diary-task-swipe" key={task.id}><div className="diary-task-row">{paper}<button type="button" className={`diary-task-check ${task.done ? 'done' : ''}`} onClick={() => toggle(task.id)} disabled={editingId !== null} aria-disabled={editingId !== null} aria-label={`${task.text} ${task.done ? '완료 취소' : '완료'}`}>{paper}{task.done && <Check size={22} strokeWidth={3} />}</button>{editingId === task.id ? <input className="diary-task-edit-input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveEdit(task.id); if (event.key === 'Escape') setEditingId(null) }} autoFocus /> : <strong className={task.done ? 'done' : ''}>{task.text}</strong>}<button type="button" className="diary-task-edit" onClick={() => editingId === task.id ? saveEdit(task.id) : startEdit(task)} disabled={editingId !== null && editingId !== task.id} aria-label={`${task.text} 수정`}>{paper}{editingId === task.id ? <Check size={18} /> : <Artwork src={`${DIARY_ASSET_ROOT}/entry-pencil.svg`} alt="" />}</button></div><button type="button" className="diary-task-delete" onClick={() => remove(task.id)} aria-label={`${task.text} 삭제`}>{paper}<Trash2 size={20} /><span>삭제</span></button></div>)}</section>
     </DiaryShell>
   )
 }

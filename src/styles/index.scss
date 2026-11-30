@@ -30,7 +30,7 @@ canvas.palette-paper {
 }
 
 canvas.palette-paper { visibility: hidden; }
-[data-haven-paint] > canvas.palette-paper { visibility: visible; }
+[data-haven-paint] > canvas.palette-paper[data-painted] { visibility: visible; }
 
 .locate-button > b, .chat-header .online-label { font-weight: inherit; }
 

@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOriginalColors } from '../originalColors.js'
 import { paintMapPin } from '../mapPinArt.js'
@@ -58,6 +59,7 @@ function spreadMarkerOffset(index, total) {
 }
 
 export default function KakaoMap({ position, shelters, searching, onSelectShelter }) {
+  const paper = usePalettePaper()
   const restore = useOriginalColors()
   const mapElement = useRef(null)
   const mapInstance = useRef(null)
@@ -185,7 +187,8 @@ export default function KakaoMap({ position, shelters, searching, onSelectShelte
 
   return (
     <div className="map-wrap page-enter">
-      <div ref={mapElement} className="kakao-map" aria-label="카카오맵 청소년쉼터 지도" />
+      {paper}
+      <div ref={mapElement} className="kakao-map" data-restore-map-tiles={restore || undefined} aria-label="카카오맵 청소년쉼터 지도" />
       {status !== 'ready' && (
         <div className="map-fallback" role="status">
           <div className="fallback-markers" aria-label="쉼터 위치 미리보기">
@@ -206,18 +209,20 @@ export default function KakaoMap({ position, shelters, searching, onSelectShelte
             })}
           </div>
           <div className="map-fallback-message">
+            {paper}
             <strong>{title}</strong>
             <p>아래 목록에서 가까운 쉼터를 확인할 수 있어요.</p>
-            {status === 'error' && <button type="button" onClick={() => { setStatus('loading'); setRetryToken((token) => token + 1) }}>다시 불러오기</button>}
+            {status === 'error' && <button type="button" onClick={() => { setStatus('loading'); setRetryToken((token) => token + 1) }}>{paper}<span>다시 불러오기</span></button>}
           </div>
         </div>
       )}
       <div className="map-legend" aria-label="마커 색상 기준">
+        {paper}
         <strong>머물 수 있는 기간</strong>
         <ul>
           {MARKER_LEGEND.map((item) => (
             <li key={item.type}>
-              <span className={`legend-dot legend-${item.tone}`} />
+              <span className={`legend-dot legend-${item.tone}`}>{paper}</span>
               <b>{item.title}</b>
               <small><em>{item.emphasis}</em>{' '}{item.description}</small>
             </li>

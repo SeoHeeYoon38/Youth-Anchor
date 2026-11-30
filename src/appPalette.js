@@ -71,6 +71,10 @@ function fieldPaint(element, style) {
 // Samsung can recolor CSS images even after a solid fill or gradient was restored.
 // The opt-in controls draw their original paper in a real canvas, underneath live text.
 const paperKeys = new WeakMap()
+function pinPaperToViewport(canvas, host) {
+  const offset = host.scrollLeft || host.scrollTop ? 'translate(' + host.scrollLeft + 'px, ' + host.scrollTop + 'px)' : ''
+  if (canvas.style.transform !== offset) canvas.style.transform = offset
+}
 function drawPaper(canvas, host, style) {
   const hasGradient = style.backgroundImage !== 'none'
   if (!hasGradient && transparent(style.backgroundColor)) return false
@@ -78,11 +82,11 @@ function drawPaper(canvas, host, style) {
   const height = hasGradient ? host.clientHeight : 1
   if (!width || !height) return false
   const key = [style.backgroundColor, style.backgroundImage, width, height].join('|')
+  pinPaperToViewport(canvas, host)
   if (paperKeys.get(canvas) === key) return true
   // A CSS background ending in a base color can serialize as "gradient(...), none".
   const gradients = layers(style.backgroundImage).filter(layer => layer !== 'none').map(readGradient)
   if (gradients.some(gradient => !gradient)) return false
-  if (host.scrollTop) canvas.style.transform = 'translateY(' + host.scrollTop + 'px)'
   const ctx = canvas.getContext('2d')
   if (!ctx) return false
   const scale = Math.min(1, 320 / Math.max(width, height))
@@ -111,9 +115,10 @@ function paints(element, style, pseudo, brushes) {
   if (!pseudo && element.querySelector(':scope > canvas.original-surface')) return ''
   const canvas = !pseudo && element.querySelector(':scope > canvas.palette-paper')
   const canvasReady = canvas && drawPaper(canvas, element, style)
+  if (canvas) canvas.toggleAttribute('data-painted', Boolean(canvasReady))
   const borders = borderLayers(style)
   if (ink && !pseudo && !element.childElementCount && !paper && !borders.length &&
-      style.backgroundImage === 'none' && element.closest('.support-view, .support-sheet, .map-controls, .filter-panel')) {
+      style.backgroundImage === 'none') {
     const filter = inkFilter(style.color)
     if (filter) return 'filter:' + (style.filter === 'none' ? '' : style.filter + ' ') + filter + '!important'
   }
@@ -256,11 +261,10 @@ function watch(root, brushes) {
   const fieldChanged = e => {
     if (e.target instanceof Element && e.target.matches(nativeFields)) schedule([e.target])
   }
-  // Keep the sheet's paper pinned to its scrollport while a long notice scrolls.
+  // Match a CSS background on scrollable pages and dialogs.
   const pinPaper = event => {
-    if (!event.target.matches?.('.support-sheet')) return
-    const canvas = event.target.querySelector(':scope > canvas.palette-paper')
-    if (canvas) canvas.style.transform = 'translateY(' + event.target.scrollTop + 'px)'
+    const canvas = event.target.querySelector?.(':scope > canvas.palette-paper[data-painted]')
+    if (canvas) pinPaperToViewport(canvas, event.target)
   }
   root.addEventListener('scroll', pinPaper, true)
   root.addEventListener('input', fieldChanged)

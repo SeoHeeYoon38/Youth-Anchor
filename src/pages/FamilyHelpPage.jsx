@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import OriginalSurface from '../components/OriginalSurface.jsx'
 import Artwork from '../components/Artwork.jsx'
 import { ChevronDown, ChevronRight, ExternalLink, MapPin, Phone, TriangleAlert } from 'lucide-react'
@@ -110,8 +111,10 @@ function TopicLink({ topic, from }) {
 }
 
 function TopicGuide({ topic, from }) {
+  const paper = usePalettePaper()
   return (
     <article className="family-guide">
+      {paper}
       <div className="family-guide-title"><TopicIcon topic={topic} /><h1>{topic.title}</h1></div>
       {topic.urgent && <a className="family-emergency" href="tel:112"><TriangleAlert size={17} /> 지금 위험하면 112에 신고하기</a>}
       <section><h2>지금 해볼 수 있는 방법</h2><p>{topic.now}</p></section>
@@ -120,10 +123,10 @@ function TopicGuide({ topic, from }) {
       </section>
       <section><h2>상담을 요청하면 어떻게 진행되나요?</h2><p>{topic.next}</p></section>
       <div className="family-contacts">
-        <a className="help-primary" href="tel:1388"><Phone size={16} /> 1388 전화 상담</a>
+        <a className="help-primary" href="tel:1388">{paper}<Phone size={16} /><span>1388 전화 상담</span></a>
         {topic.agency.path
-          ? <Link className="help-secondary" to={topic.agency.path} state={{ topicId: topic.id, from }}>{topic.agency.label} <ChevronRight size={14} /></Link>
-          : <a className="help-secondary" href={topic.agency.url} target="_blank" rel="noreferrer">{topic.agency.label} <ExternalLink size={14} /></a>}
+          ? <Link className="help-secondary" to={topic.agency.path} state={{ topicId: topic.id, from }}>{paper}<span>{topic.agency.label}</span> <ChevronRight size={14} /></Link>
+          : <a className="help-secondary" href={topic.agency.url} target="_blank" rel="noreferrer">{paper}<span>{topic.agency.label}</span> <ExternalLink size={14} /></a>}
         <small>휴대전화에서는 지역번호와 1388을 함께 눌러주세요.</small>
       </div>
       <details className="family-related">
@@ -140,6 +143,7 @@ function TopicGuide({ topic, from }) {
 }
 
 export default function FamilyHelpPage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const { topicId } = useParams()
   const { state } = useLocation()
   const from = state?.from === '/shelters' ? '/shelters' : '/home'
@@ -147,6 +151,7 @@ export default function FamilyHelpPage({ onQuickExit }) {
   if (topicId && !topic) return <Navigate to="/family-help" state={{ from }} replace />
   return (
     <div className="feature-shell legal-shell plain-back-arrow">
+      {paper}
       <FeatureHeader title="가정 문제 도움" backTo={topic ? '/family-help' : from} backState={topic ? { from } : undefined} onQuickExit={onQuickExit} />
       <main key={topicId || 'topics'} className="legal-main family-main">
         {topic ? <TopicGuide topic={topic} from={from} /> : (
