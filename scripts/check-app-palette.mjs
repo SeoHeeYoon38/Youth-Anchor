@@ -11,6 +11,8 @@ try {
     viewport: {width:390,height:800}, reducedMotion:'reduce', serviceWorkers:'block' })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
+  // External fonts and map SDKs must not change or delay the reference screenshots.
+  await page.route(url => /^https?:$/.test(url.protocol) && url.origin !== base, route => route.abort())
   await page.route('**/api/**', route => {
     const {pathname,searchParams} = new URL(route.request().url())
     if (pathname.endsWith('/auth/guest')) return route.fulfill({json:{token:'local-test',expiresAt:'2099-01-01'}})
