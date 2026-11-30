@@ -18,7 +18,8 @@ canvas.original-art { @extend img !optional; }
 :where(canvas.original-art) { width: var(--art-width); height: auto; aspect-ratio: var(--art-ratio); }
 img[hidden], canvas.original-art[hidden] { display: none !important; }
 .has-original-surface { position: relative; isolation: isolate; }
-canvas.original-surface {
+canvas.original-surface,
+canvas.palette-paper {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -27,6 +28,9 @@ canvas.original-surface {
   border-radius: inherit;
   pointer-events: none;
 }
+
+canvas.palette-paper { visibility: hidden; }
+[data-haven-paint] > canvas.palette-paper { visibility: visible; }
 
 .locate-button > b, .chat-header .online-label { font-weight: inherit; }
 

@@ -11,6 +11,7 @@ try {
     viewport: {width:390,height:800}, reducedMotion:'reduce', serviceWorkers:'block' })
   page.setDefaultTimeout(120_000)
   const errors = []
+  let noticeSummary = '지원 안내'
   page.on('pageerror', e => errors.push(e.message))
   // External fonts and map SDKs must not change or delay the reference screenshots.
   await page.route(url => /^https?:$/.test(url.protocol) && url.origin !== base, route => route.abort())
@@ -22,7 +23,7 @@ try {
       gender:'공용', features:['상담'], address:'테스트 주소', capacity:12
     }]}})
     if (pathname.endsWith('/notices') && searchParams.get('kind') === 'support') return route.fulfill({json:{items:[{
-      id:'sample',title:'테스트 지원',summary:'지원 안내',provider:'테스트 기관',category:'생활',tags:['생활']
+      id:'sample',title:'테스트 지원',summary:noticeSummary,provider:'테스트 기관',category:'생활',tags:['생활']
     }]}})
     return route.fulfill({status:503,body:'{}'})
   })
@@ -69,6 +70,59 @@ try {
       return changed/(a.length/4)
     },[before.toString('base64'),after.toString('base64')])
   }
+  async function checkPaper(selector, rgb) {
+    await page.waitForFunction(({selector, rgb}) => {
+      const paper = document.querySelector(selector + ' > canvas.palette-paper')
+      if (!paper || getComputedStyle(paper).visibility !== 'visible') return false
+      const pixel = paper.getContext('2d').getImageData(0, 0, 1, 1).data
+      return rgb.every((channel, index) => Math.abs(pixel[index] - channel) <= 2)
+    }, {selector, rgb})
+  }
+  noticeSummary = '신청 대상과 지원 내용을 안내합니다. '.repeat(100)
+  await navigate('/support')
+  const tabs = page.getByRole('tablist', {name:'지원 분야'})
+  await toggle(true)
+  await tabs.getByRole('tab', {name:'생활'}).click()
+  await checkPaper('.category-scroll button[aria-selected=true]', [248,125,17])
+  await checkPaper('.category-scroll button[aria-selected=false]', [255,255,255])
+  const card = page.locator('.support-card').first()
+  await card.scrollIntoViewIfNeeded()
+  await checkPaper('.support-card', [255,253,250])
+  await card.click()
+  await checkPaper('.support-sheet', [255,253,248])
+  const details = page.getByRole('dialog')
+  assert.equal(await details.getByRole('heading').innerText(), '테스트 지원')
+  const action = details.locator('.primary-action')
+  await action.scrollIntoViewIfNeeded()
+  await checkPaper('.support-sheet .primary-action', [248,125,17])
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector('.support-sheet')
+    const canvas = sheet.querySelector(':scope > canvas.palette-paper')
+    return sheet.scrollTop > 0 && Math.abs(canvas.getBoundingClientRect().top - sheet.getBoundingClientRect().top - sheet.clientTop) < 2
+  })
+  await toggle(false)
+  assert.equal(await details.locator('canvas.palette-paper').count(), 0)
+  await details.getByRole('button', {name:'닫기'}).click()
+  noticeSummary = '지원 안내'
+  await navigate('/shelters')
+  await toggle(true)
+  const audience = page.getByRole('group', {name:'이용 대상'})
+  const type = page.getByRole('group', {name:'쉼터 유형'})
+  await audience.getByRole('button', {name:'여성'}).click()
+  await type.getByRole('button', {name:'단기쉼터', exact:true}).click()
+  await checkPaper('.filter-panel', [255,231,196])
+  for (const group of ['이용 대상', '쉼터 유형']) {
+    await checkPaper('.filter-row[aria-label="' + group + '"] button[aria-pressed=true]', [248,125,17])
+    await checkPaper('.filter-row[aria-label="' + group + '"] button[aria-pressed=false]', [255,242,229])
+  }
+  const condition = page.getByRole('button', {name:/조건.*여성.*단기쉼터/})
+  await condition.click()
+  await condition.click()
+  await checkPaper('.filter-row[aria-label="이용 대상"] button[aria-pressed=true]', [248,125,17])
+  assert.equal(await audience.getByRole('button', {name:'여성'}).getAttribute('aria-pressed'), 'true')
+  await toggle(false)
+  assert.equal(await page.locator('canvas.palette-paper').count(), 0)
+  console.log('Support category, detail sheet and map filter colors: passed')
   await navigate('/home')
   await toggle(true)
   for (const trigger of ['button.feature-tile-guide','button[aria-label="알림 안내"]','.shelter-card-warm']) {

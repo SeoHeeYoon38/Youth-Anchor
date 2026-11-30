@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import Artwork from './Artwork.jsx'
 import {
   Bell,
@@ -117,22 +118,24 @@ export function ShelterSheet({ shelter, origin = null, onClose }) {
 }
 
 export function SupportSheet({ support, onClose }) {
+  const paper = usePalettePaper()
   const applicationUrl = /^https?:\/\//i.test(support.applicationUrl || '') ? support.applicationUrl : null
   return (
     <SheetFrame onClose={onClose} labelledBy="support-sheet-title" className="support-sheet warm-sheet">
+      {paper}
       <div className="sheet-title-row">
         <Artwork className="support-document-icon" src="/icons/help/support-document.svg" alt="" />
-        <div><span className={`category-badge category-${support.category}`}>{support.category}</span><h2 id="support-sheet-title">{support.title}</h2><p>{support.provider}</p></div>
-        <button className="icon-button" onClick={onClose} aria-label="닫기"><X size={20} /></button>
+        <div><span className={`category-badge category-${support.category}`}>{paper}<span>{support.category}</span></span><h2 id="support-sheet-title">{support.title}</h2><p>{support.provider}</p></div>
+        <button className="icon-button" onClick={onClose} aria-label="닫기">{paper}<X size={20} /></button>
       </div>
       <p className="support-sheet-body">{support.body}</p>
-      <div className="tag-row large">{support.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-      <div className="support-deadline"><Clock3 size={18} /><span>신청 기간</span><strong>{support.deadline}</strong></div>
-      <p className="sheet-warning"><CircleAlert size={17} /> 신청 조건과 기간은 운영기관의 최신 공고에서 한 번 더 확인해 주세요.</p>
+      <div className="tag-row large">{support.tags.map((tag) => <span key={tag}>{paper}<span>{tag}</span></span>)}</div>
+      <div className="support-deadline">{paper}<Clock3 size={18} /><span>신청 기간</span><strong>{support.deadline}</strong></div>
+      <p className="sheet-warning">{paper}<CircleAlert size={17} /><span>신청 조건과 기간은 운영기관의 최신 공고에서 한 번 더 확인해 주세요.</span></p>
       {applicationUrl ? (
-        <a className="primary-action full" href={applicationUrl} target="_blank" rel="noreferrer"><ExternalLink size={18} /> 운영기관에서 신청하기</a>
+        <a className="primary-action full" href={applicationUrl} target="_blank" rel="noreferrer">{paper}<ExternalLink size={18} /><span>운영기관에서 신청하기</span></a>
       ) : (
-        <a className="primary-action full" href="tel:1388"><Phone size={18} /> 1388에 지원 문의하기</a>
+        <a className="primary-action full" href="tel:1388">{paper}<Phone size={18} /><span>1388에 지원 문의하기</span></a>
       )}
     </SheetFrame>
   )
