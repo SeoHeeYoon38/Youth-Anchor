@@ -23,7 +23,7 @@ export default function HavenLayout({ onQuickExit, onNotice }) {
 
   return (
     <div className={`app-shell route-${pathname.slice(1) || 'home'}`}>
-      {isSupport && paper}
+      {!isHome && paper}
       {isHome && <OriginalSurface ink=".brand-name, .home-section-heading > div > *, .home-section-heading > small, .shelter-visit-note, .empty-state > *" />}
       {!hasOwnHeader && (
         <Header className="topbar">

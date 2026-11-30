@@ -1,9 +1,11 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import OriginalSurface from './OriginalSurface.jsx'
 import Artwork from './Artwork.jsx'
 import { ChevronRight } from 'lucide-react'
 import { formatDistance } from '../utils.js'
 
 export default function ShelterCard({ shelter, onClick, variant = 'default' }) {
+  const paper = usePalettePaper()
   if (variant === 'warm') {
     const details = [shelter.type, ...shelter.features.slice(0, 2)].filter(Boolean)
 
@@ -22,13 +24,14 @@ export default function ShelterCard({ shelter, onClick, variant = 'default' }) {
 
   return (
     <button className="shelter-card transition duration-300 hover:-translate-y-1" onClick={onClick}>
+      {paper}
       <div className="shelter-card-top">
-        <span className="shelter-type-label">{shelter.type}</span>
+        <span className="shelter-type-label">{paper}<span>{shelter.type}</span></span>
         <span>{formatDistance(shelter.distance)}</span>
       </div>
       <strong>{shelter.name}</strong>
       <small>{shelter.type} · {shelter.gender} · {shelter.open}</small>
-      <div className="tag-row">{shelter.features.slice(0, 3).map((feature) => <span key={feature}>{feature}</span>)}</div>
+      <div className="tag-row">{shelter.features.slice(0, 3).map((feature) => <span key={feature}>{paper}<span>{feature}</span></span>)}</div>
       <div className="availability">
         <span><b>이용 정보 확인하기</b></span>
         <ChevronRight size={18} />

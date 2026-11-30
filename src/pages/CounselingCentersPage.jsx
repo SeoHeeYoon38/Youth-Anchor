@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { LocateFixed, Navigation, Phone } from 'lucide-react'
@@ -64,12 +65,13 @@ function CenterMap({ origin, nearby, located }) {
     }
   }, [origin, nearby, located, ready, restore])
   return <>
-    <div className="counseling-center-map" ref={container} hidden={failed} aria-label="가까운 청소년상담복지센터 지도" />
+    <div className="counseling-center-map" data-restore-map-tiles={restore || undefined} ref={container} hidden={failed} aria-label="가까운 청소년상담복지센터 지도" />
     {failed && <p>지도를 불러오지 못했어요. 아래 목록에서 센터의 주소와 길 찾기를 확인할 수 있어요.</p>}
   </>
 }
 
 export default function CounselingCentersPage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const { state } = useLocation()
   const [position, setPosition] = useState(null)
   const [locating, setLocating] = useState(false)
@@ -98,21 +100,23 @@ export default function CounselingCentersPage({ onQuickExit }) {
   }
 
   return <div className="feature-shell legal-shell plain-back-arrow">
+    {paper}
     <FeatureHeader title="청소년상담복지센터" backTo={state?.topicId ? `/family-help/${encodeURIComponent(state.topicId)}` : '/family-help'} backState={{ from: state?.from }} onQuickExit={onQuickExit} />
     <main className="legal-main family-main center-finder">
       <div className="center-finder-heading">
         <h1>가까운 상담복지센터</h1>
-        <button type="button" className="help-secondary" onClick={locate} disabled={locating}><LocateFixed size={16} /> {locating ? '찾는 중…' : '내 위치'}</button>
+        <button type="button" className="help-secondary" onClick={locate} disabled={locating}>{paper}<LocateFixed size={16} /><span>{locating ? '찾는 중…' : '내 위치'}</span></button>
       </div>
       <p role="status">{position ? '내 위치' : '서울시청'}에서 가까운 순서예요. {error}</p>
       <CenterMap origin={origin} nearby={nearby} located={Boolean(position)} />
       <ol className="center-results">
         {nearby.map((center) => <li key={center.name} id={center.name} tabIndex={-1}>
+          {paper}
           <div><strong>{center.name}</strong><small>{formatDistance(center.distance)}</small></div>
           <p>{center.address}</p>
           <div className="center-links">
-            <a href={`tel:${center.phone.replace(/-/g, '')}`}><Phone size={14} /> {center.phone}</a>
-            <a href={buildKakaoDirectionsUrl({ shelter: center })} target="_blank" rel="noreferrer"><Navigation size={14} /> 길 찾기</a>
+            <a href={`tel:${center.phone.replace(/-/g, '')}`}><Phone size={14} /><span>{center.phone}</span></a>
+            <a href={buildKakaoDirectionsUrl({ shelter: center })} target="_blank" rel="noreferrer"><Navigation size={14} /><span>길 찾기</span></a>
           </div>
         </li>)}
       </ol>

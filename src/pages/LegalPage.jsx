@@ -1,3 +1,4 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import OriginalSurface from '../components/OriginalSurface.jsx'
 import Artwork from '../components/Artwork.jsx'
 import { Check, ChevronRight, ClipboardCheck, LockKeyhole, Navigation, Phone, Power } from 'lucide-react'
@@ -65,6 +66,7 @@ const LEGAL_CONVERSATIONS = {
 }
 
 function LegalShell({ title, onQuickExit, backTo, children }) {
+  const paper = usePalettePaper()
   const { pathname } = useLocation()
   const shellRef = useRef(null)
 
@@ -72,6 +74,7 @@ function LegalShell({ title, onQuickExit, backTo, children }) {
 
   return (
     <div className="feature-shell legal-shell plain-back-arrow" ref={shellRef}>
+      {paper}
       <FeatureHeader title={title} onQuickExit={onQuickExit} backTo={backTo} />
       <main className="legal-main">{children}</main>
       <BottomNav warm supportLast />
@@ -126,6 +129,7 @@ function UserMessage({ children }) {
 }
 
 export function LegalChatPage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const navigate = useNavigate()
   const { state } = useLocation()
   const topicId = state?.topic || 'labor'
@@ -194,6 +198,7 @@ export function LegalChatPage({ onQuickExit }) {
 
   return (
     <div className="feature-shell legal-shell legal-chat-shell">
+      {paper}
       <DragBackHeader className="chat-header legal-chat-header" backTo="/legal">
         <span className="chat-header-call-icon" aria-hidden="true"><Phone size={25} /></span>
         <div><h1>{topic.title}</h1><span><i /> 온라인</span></div>

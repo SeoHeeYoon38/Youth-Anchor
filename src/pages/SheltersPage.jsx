@@ -43,7 +43,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
         </DragBackHeader>
 
         <div className={`map-search${searchQuery ? ' has-query' : ''}`}>
-          <Artwork src="/figma/warm/map-search.svg" alt="" aria-hidden="true" />
+          {paper}<Artwork src="/figma/warm/map-search.svg" alt="" aria-hidden="true" />
           <span className="map-search-copy" aria-hidden="true">
             {highlightedLocationCopy.map((segment, index) => (
               segment === '서울시청' || segment === '쉼터'
@@ -64,7 +64,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
               onClick={() => setSearchQuery('')}
               aria-label="검색어 지우기"
             >
-              <X size={16} />
+              {paper}<X size={16} />
             </button>
           )}
         </div>
@@ -142,6 +142,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
 
         {viewMode === 'map' && visibleShelters.length > 0 && (
           <section className="map-results reveal-card">
+            {paper}
             <div className="results-heading"><strong>가까운 쉼터</strong><span>{visibleShelters.length}곳</span></div>
             {visibleShelters.slice(0, 3).map((shelter) => (
               <button className="result-row group" key={shelter.id} onClick={() => onSelectShelter(shelter)}>
