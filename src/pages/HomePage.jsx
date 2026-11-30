@@ -1,3 +1,5 @@
+import OriginalSurface from '../components/OriginalSurface.jsx'
+import Artwork from '../components/Artwork.jsx'
 import { LocateFixed, LockKeyhole } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import ShelterCard from '../components/ShelterCard.jsx'
@@ -18,15 +20,17 @@ export default function HomePage({ shelters, locationMessage, locateMe, locating
   return (
     <div className="view home-view">
       <section className="home-hero-card">
+        <OriginalSurface ink=".home-hero-copy > *" />
         <div className="home-hero-copy">
           <span>오늘도 안전한 하루</span>
           <h1>반가워요, 방문자님!</h1>
           <p>HAVEN과 함께 필요한 도움을 찾아봐요.</p>
         </div>
         <a href="tel:1388" className="home-help-line group transition duration-300 hover:-translate-y-1">
-          <img className="youth-call-icon" src="/icons/help/phone-heart.svg" alt="" />
+          <OriginalSurface ink=".home-help-copy > *" />
+          <Artwork className="youth-call-icon" src="/icons/help/phone-heart.svg" alt="" />
           <span className="home-help-copy"><strong>1388에 바로 연결</strong><small>24시간 무료 청소년 상담</small></span>
-          <img className="home-chevron" src={`${WARM_ASSET_ROOT}/chevron-right.svg`} alt="" aria-hidden="true" />
+          <Artwork className="home-chevron" src={`${WARM_ASSET_ROOT}/chevron-right.svg`} alt="" aria-hidden="true" />
         </a>
       </section>
 
@@ -42,7 +46,8 @@ export default function HomePage({ shelters, locationMessage, locateMe, locating
               className={`feature-tile feature-tile-${item.tone} group transition duration-300 hover:-translate-y-1 active:scale-[0.98]`}
               onClick={() => item.action === 'guide' ? onOpenGuide() : navigate(item.to)}
             >
-              <img className="feature-icon" src={item.icon} alt="" />
+              <OriginalSurface ink="strong, small" />
+              <Artwork className="feature-icon" src={item.icon} alt="" />
               <strong>{item.label}</strong>
               <small>{item.description}</small>
             </button>
@@ -54,7 +59,8 @@ export default function HomePage({ shelters, locationMessage, locateMe, locating
         <div className="home-section-heading nearby-title">
           <div><span>안전하게 머물 곳</span><h2>가까운 청소년쉼터</h2><p>{locationMessage}</p></div>
           <button className="locate-button transition hover:-translate-y-0.5" onClick={locateMe} disabled={locating}>
-            <LocateFixed size={18} className={locating ? 'spin' : ''} /> {locating ? '찾는 중' : '내 위치'}
+            <OriginalSurface ink="b, svg" />
+            <LocateFixed size={18} className={locating ? 'spin' : ''} /> <b>{locating ? '찾는 중' : '내 위치'}</b>
           </button>
         </div>
         <FamilyHelpCard />
@@ -64,7 +70,7 @@ export default function HomePage({ shelters, locationMessage, locateMe, locating
           ))}
           {shelters.length === 0 && <div className="empty-state compact"><strong>표시할 쉼터가 없어요</strong><p>잠시 후 다시 확인해 주세요.</p></div>}
         </div>
-        <button className="section-link group" onClick={() => navigate('/shelters')}>지도에서 모두 보기 <span aria-hidden="true">&gt;</span></button>
+        <button className="section-link group" onClick={() => navigate('/shelters')}><OriginalSurface ink="span" /><span>지도에서 모두 보기</span> <span aria-hidden="true">&gt;</span></button>
         <ShelterVisitNote />
       </section>
     </div>

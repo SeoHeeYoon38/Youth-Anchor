@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@eslint/js": "latest",
+    "@resvg/resvg-js": "^2.6.2",
     "autoprefixer": "^10.6.1",
     "eslint": "latest",
     "eslint-plugin-react-hooks": "latest",

@@ -12,3 +12,28 @@
 @use './diary';
 @use './legal';
 @use './community-help';
+
+// Canvas artwork uses the same responsive sizing and object-fit rules as its image.
+canvas.original-art { @extend img !optional; }
+:where(canvas.original-art) { width: var(--art-width); height: auto; aspect-ratio: var(--art-ratio); }
+img[hidden], canvas.original-art[hidden] { display: none !important; }
+.has-original-surface { position: relative; isolation: isolate; }
+canvas.original-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.locate-button > b, .chat-header .online-label { font-weight: inherit; }
+
+.gaon-mascot:has(> .gaon-sheet) { overflow: hidden; position: relative; }
+.gaon-mascot:has(> canvas.gaon-sheet) { background-image: none; }
+.gaon-mascot > .gaon-sheet { position: absolute; left: 0; top: 0; width: 300%; max-width: none; height: 200%; }
+.gaon-mascot > img.gaon-sheet { visibility: hidden; }
+.gaon-guide > .gaon-sheet, .gaon-chat > .gaon-sheet { left: -100%; }
+.gaon-welcome > .gaon-sheet { left: -200%; }
+.gaon-secure > .gaon-sheet, .gaon-chat > .gaon-sheet { top: -100%; }

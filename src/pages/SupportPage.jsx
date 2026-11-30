@@ -1,3 +1,5 @@
+import OriginalSurface from '../components/OriginalSurface.jsx'
+import Artwork from '../components/Artwork.jsx'
 import { useState } from 'react'
 import { ChevronRight, CircleAlert, Clock3, Search, Sparkles, UserRoundCheck, X } from 'lucide-react'
 
@@ -20,7 +22,8 @@ export default function SupportPage({ supports, onSelect }) {
         <h1>혼자 준비하지 않아도 돼요</h1>
         <p>주거, 생활비, 일자리, 식사 지원을 한곳에서 확인하세요.</p>
         <a className="support-callout" href="tel:1388">
-          <img className="youth-call-icon" src="/icons/help/phone-heart.svg" alt="" />
+          <OriginalSurface ink="strong, small" />
+          <Artwork className="youth-call-icon" src="/icons/help/phone-heart.svg" alt="" />
           <span className="support-callout-copy"><strong>1388에 바로 연결</strong><small>24시간 무료 청소년 상담</small></span>
           <ChevronRight size={17} aria-hidden="true" />
         </a>

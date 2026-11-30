@@ -1,3 +1,5 @@
+import OriginalSurface from './OriginalSurface.jsx'
+import Artwork from './Artwork.jsx'
 import { ChevronRight } from 'lucide-react'
 import { formatDistance } from '../utils.js'
 
@@ -7,7 +9,8 @@ export default function ShelterCard({ shelter, onClick, variant = 'default' }) {
 
     return (
       <button className="shelter-card shelter-card-warm transition duration-300" onClick={onClick}>
-        <img className="warm-shelter-icon" src="/icons/help/shelter-house.svg" alt="" />
+        <OriginalSurface ink="strong, small, .warm-shelter-more" />
+        <Artwork className="warm-shelter-icon" src="/icons/help/shelter-house.svg" alt="" />
         <span className="warm-shelter-copy">
           <strong>{shelter.name}</strong>
           <small>{details.map((detail) => `#${detail}`).join(' ')}</small>

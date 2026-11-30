@@ -1,3 +1,5 @@
+import OriginalSurface from '../components/OriginalSurface.jsx'
+import Artwork from '../components/Artwork.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, LockKeyhole, Navigation, Phone, Power } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -48,7 +50,7 @@ function findChatEmote(text) {
 function ChatMascot({ className = '', alt = '' }) {
   return (
     <span className={`chat-bear-mascot ${className}`.trim()} role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
-      <img src={CHAT_MASCOT_SRC} alt="" />
+      <Artwork src={CHAT_MASCOT_SRC} alt="" />
     </span>
   )
 }
@@ -165,40 +167,43 @@ export default function ChatPage({ onRoomChange, onQuickExit }) {
 
   return (
     <div className="view chat-view page-enter">
+      <OriginalSurface ink=".time-marker, .chat-demo-note" />
       <DragBackHeader className="chat-header">
-        <span className="chat-header-call-icon" aria-hidden="true"><Phone size={25} /></span>
-        <div><h1>AI 안내 가온</h1><span><i /> 온라인</span></div>
-        <button className="exit-compact transition active:scale-95" onClick={onQuickExit} aria-label="긴급 종료"><Power size={19} /> 긴급종료</button>
+        <OriginalSurface ink="h1, .online-label" />
+        <span className="chat-header-call-icon" aria-hidden="true"><OriginalSurface ink="svg" /><Phone size={25} /></span>
+        <div><h1>AI 안내 가온</h1><span><i /> <b className="online-label">온라인</b></span></div>
+        <button className="exit-compact transition active:scale-95" onClick={onQuickExit} aria-label="긴급 종료"><OriginalSurface ink="svg, span" /><Power size={19} /> <span>긴급종료</span></button>
       </DragBackHeader>
-      <div className="privacy-strip"><LockKeyhole size={17} /> 대화는 익명으로 임시 저장되며 긴급 종료 시 즉시 삭제돼요.</div>
+      <div className="privacy-strip"><OriginalSurface ink="svg, span" /><LockKeyhole size={17} /> <span>대화는 익명으로 임시 저장되며 긴급 종료 시 즉시 삭제돼요.</span></div>
       <div className="messages" aria-live="polite">
         <div className="time-marker">오늘 · 익명 대화</div>
         {messages.map((message) => message.role === 'emote' ? (
           <div className="message emote" key={message.id}>
-            <img className="chat-emote" src={CHAT_EMOTES[message.emote].src} alt={CHAT_EMOTES[message.emote].alt} />
+            <Artwork className="chat-emote" src={CHAT_EMOTES[message.emote].src} alt={CHAT_EMOTES[message.emote].alt} />
           </div>
         ) : (
           <div className={`message ${message.role}`} key={message.id}>
             {message.role === 'helper' && (message.id === 1 || message.showAvatar) && <ChatMascot className="chat-message-mascot" />}
-            <p>{message.text}</p>
+            <p><OriginalSurface ink=".message-text" /><span className="message-text">{message.text}</span></p>
           </div>
         ))}
         {replying && <div className="message helper">{freeConversationMode && <ChatMascot className="chat-message-mascot" />}<p className="typing" aria-label="답변 작성 중"><i /><i /><i /></p></div>}
         {actions.length > 0 && (
           <div className={`chat-actions page-enter${showQuickReplies ? ' followed-by-replies' : ''}`}>
-            {actions.includes('find-shelter') && <button className="action-shelter" onClick={() => navigate('/shelters')}><img src="/icons/help/chat-bubble.svg" alt="" /> 가까운 쉼터 보기</button>}
-            {actions.includes('view-support') && <button className="action-support" onClick={() => navigate('/support')}><img src="/icons/help/chat-bubble.svg" alt="" /> 지원 사업 확인하기</button>}
-            {actions.includes('call-112') && <a className="action-call" href="tel:112"><img src="/icons/help/phone.svg" alt="" /> 112 전화하기</a>}
-            {actions.includes('call-1388') && <a className="action-call" href="tel:1388"><img src="/icons/help/phone.svg" alt="" /> 1388 전화하기</a>}
+            {actions.includes('find-shelter') && <button className="action-shelter" onClick={() => navigate('/shelters')}><Artwork src="/icons/help/chat-bubble.svg" alt="" /> 가까운 쉼터 보기</button>}
+            {actions.includes('view-support') && <button className="action-support" onClick={() => navigate('/support')}><Artwork src="/icons/help/chat-bubble.svg" alt="" /> 지원 사업 확인하기</button>}
+            {actions.includes('call-112') && <a className="action-call" href="tel:112"><Artwork src="/icons/help/phone.svg" alt="" /> 112 전화하기</a>}
+            {actions.includes('call-1388') && <a className="action-call" href="tel:1388"><Artwork src="/icons/help/phone.svg" alt="" /> 1388 전화하기</a>}
           </div>
         )}
-        {showQuickReplies && <div className={`quick-replies stagger-grid${actions.length ? ' after-actions' : ''}`}>{quickReplies.map((reply) => <button className="group transition hover:-translate-y-0.5" key={reply} onClick={() => sendMessage(reply)}>{reply}<ChevronRight className="transition group-hover:translate-x-1" size={17} /></button>)}</div>}
+        {showQuickReplies && <div className={`quick-replies stagger-grid${actions.length ? ' after-actions' : ''}`}>{quickReplies.map((reply) => <button className="group transition hover:-translate-y-0.5" key={reply} onClick={() => sendMessage(reply)}><OriginalSurface ink=".reply-label, .lucide-chevron-right" /><span className="reply-label">{reply}</span><ChevronRight className="transition group-hover:translate-x-1" size={17} /></button>)}</div>}
         <div ref={messagesEnd} />
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); sendMessage(input) }}>
+        <OriginalSurface />
         <label className="sr-only" htmlFor="chat-input">상담 내용 입력</label>
         <input id="chat-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="가온에게 편하게 말해줘" autoComplete="off" />
-        <button className="transition active:scale-90" type="submit" disabled={!input.trim() || replying} aria-label="보내기"><Navigation size={23} fill="currentColor" /></button>
+        <button className="transition active:scale-90" type="submit" disabled={!input.trim() || replying} aria-label="보내기"><OriginalSurface ink="svg" /><Navigation size={23} fill="currentColor" /></button>
       </form>
       <p className="chat-demo-note">AI가 안내하며, 익명 상담 세션은 24시간 후 자동 만료돼요.</p>
     </div>
