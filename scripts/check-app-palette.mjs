@@ -63,20 +63,20 @@ try {
     await page.goto(base + path)
     await page.locator('#root > :first-child').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
-    const snap = () => page.screenshot({animations:'disabled'})
-    const title=page.locator('h1:visible, h2:visible, .feature-header-title strong:visible').first()
-    const reference=await title.count() ? await title.screenshot({animations:'disabled'}) : null
+    const snap = async () => {
+      await page.waitForLoadState('networkidle')
+      await page.evaluate(() => Promise.all(Array.from(document.images, img => img.decode().catch(() => {}))))
+      return page.screenshot({animations:'disabled'})
+    }
     const before = await snap()
     await toggle(true)
-    await page.evaluate(() => Promise.all(Array.from(document.images, img=>img.decode().catch(()=>{}))))
     const difference = await pixels(before,await snap())
-    const titleDiff=reference ? await pixels(reference,await title.screenshot({animations:'disabled'})) : 0
     const result = await page.evaluate(() => {
       const nodes = [...document.querySelectorAll('[data-haven-paint]')]
       return { count:nodes.length, gradient:nodes.some(n => getComputedStyle(n).backgroundImage.includes('paint(haven-gradient')), icon:nodes.some(n=>n.matches('svg.lucide')) }
     })
     assert.ok(result.count > 5,path)
-    console.log(path, result, 'differing pixels', difference.toFixed(3), 'title', titleDiff.toFixed(3))
+    console.log(path, result, 'differing pixels', difference.toFixed(3))
     assert.ok(difference < .07, path + ' palette shifted ' + difference)
     await toggle(false)
   }
