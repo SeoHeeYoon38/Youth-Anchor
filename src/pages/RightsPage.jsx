@@ -1,3 +1,4 @@
+import Artwork from '../components/Artwork.jsx'
 import { BookOpen, BriefcaseBusiness, Check, ChevronLeft, ChevronRight, ExternalLink, FolderOpen, FolderPlus, GraduationCap, House, Landmark, Phone, Plus, School, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -96,10 +97,10 @@ function FeaturedDocument({ books }) {
     <h1><Link to={`/rights/document/${book.id}`}>{book.title}</Link></h1>
     <p>{book.detail.summary}</p>
     <div className="rights-document-art" data-category={book.category} aria-hidden="true">
-      {Symbol ? <Symbol strokeWidth={1.6} /> : <img src={`${ASSET_ROOT}/${book.icon}`} alt="" />}
+      {Symbol ? <Symbol strokeWidth={1.6} /> : <Artwork src={`${ASSET_ROOT}/${book.icon}`} alt="" />}
       <span /><span />
     </div>
-    <img className="rights-sparkles" src={`${ASSET_ROOT}/rights-sparkles.png`} alt="" />
+    <Artwork className="rights-sparkles" src={`${ASSET_ROOT}/rights-sparkles.png`} alt="" />
   </section>
 }
 
@@ -154,7 +155,7 @@ function RightsShell({ title = '서류사전', onQuickExit, backTo = '/home', pa
 }
 
 function GovernmentBanner() {
-  return <a className="rights-gov-banner" href="https://www.gov.kr/portal/main/nologin" target="_blank" rel="noreferrer"><img src={`${ASSET_ROOT}/rights-government24-logo.png`} alt="" /><span><strong>정부24 바로가기 <ChevronRight size={14} /></strong><small>더 다양한 정부 서비스를 만나보세요!</small></span><img className="rights-gov-building" src={`${ASSET_ROOT}/rights-government-building.png`} alt="" /></a>
+  return <a className="rights-gov-banner" href="https://www.gov.kr/portal/main/nologin" target="_blank" rel="noreferrer"><Artwork src={`${ASSET_ROOT}/rights-government24-logo.png`} alt="" /><span><strong>정부24 바로가기 <ChevronRight size={14} /></strong><small>더 다양한 정부 서비스를 만나보세요!</small></span><Artwork className="rights-gov-building" src={`${ASSET_ROOT}/rights-government-building.png`} alt="" /></a>
 }
 
 function CategoryTabs({ value, onChange }) {
@@ -222,7 +223,7 @@ function DeleteBookControls({ onCancel, onDelete }) {
 
 function BookCard({ book, variant = 'shelf', onClick, onLongPress, selectedForDelete = false, onCancelDelete, onConfirmDelete }) {
   const pressProps = useBookPress(onClick, onLongPress)
-  const card = <button type="button" className={`rights-book rights-book-${book.tone} rights-book-${variant} ${selectedForDelete ? 'is-delete-target' : ''}`} aria-pressed={selectedForDelete} {...pressProps}><span className="rights-book-bookmark" /><strong>{book.shortTitle.split('\n').map((line) => <span key={line}>{line}</span>)}</strong><span className="rights-book-hill" /><img src={`${ASSET_ROOT}/${book.icon}`} alt="" />{variant === 'grid' && <span className="rights-book-ledge" />}</button>
+  const card = <button type="button" className={`rights-book rights-book-${book.tone} rights-book-${variant} ${selectedForDelete ? 'is-delete-target' : ''}`} aria-pressed={selectedForDelete} {...pressProps}><span className="rights-book-bookmark" /><strong>{book.shortTitle.split('\n').map((line) => <span key={line}>{line}</span>)}</strong><span className="rights-book-hill" /><Artwork src={`${ASSET_ROOT}/${book.icon}`} alt="" />{variant === 'grid' && <span className="rights-book-ledge" />}</button>
   if (!onLongPress) return card
   return <div className="rights-book-delete-wrap">{card}{selectedForDelete && <DeleteBookControls onCancel={onCancelDelete} onDelete={onConfirmDelete} />}</div>
 }
@@ -233,7 +234,7 @@ function CollectionBookCard({ collection, onClick, onLongPress, selectedForDelet
   const progress = count ? Math.round((done / count) * 100) : 0
   const art = { 지원: 'rights-book-health.svg', 주거: 'rights-book-resident.svg', 생활: 'rights-book-family.svg', 일자리: 'rights-book-income.svg' }[collection.category] || 'rights-book-basic.svg'
   const pressProps = useBookPress(onClick, onLongPress)
-  const card = <button type="button" className={`rights-book rights-collection-book rights-book-${toneForCategory(collection.category)} ${selectedForDelete ? 'is-delete-target' : ''}`} aria-pressed={selectedForDelete} {...pressProps}><span className="rights-book-bookmark" /><small>{collection.category} 준비</small><strong>{collection.title}</strong><span className="rights-book-hill" /><img className="rights-collection-art" src={`${ASSET_ROOT}/${art}`} alt="" /><span className="rights-collection-progress"><i style={{ width: `${progress}%` }} /></span><em>{done}/{count}</em></button>
+  const card = <button type="button" className={`rights-book rights-collection-book rights-book-${toneForCategory(collection.category)} ${selectedForDelete ? 'is-delete-target' : ''}`} aria-pressed={selectedForDelete} {...pressProps}><span className="rights-book-bookmark" /><small>{collection.category} 준비</small><strong>{collection.title}</strong><span className="rights-book-hill" /><Artwork className="rights-collection-art" src={`${ASSET_ROOT}/${art}`} alt="" /><span className="rights-collection-progress"><i style={{ width: `${progress}%` }} /></span><em>{done}/{count}</em></button>
   return <div className="rights-book-delete-wrap">{card}{selectedForDelete && <DeleteBookControls onCancel={onCancelDelete} onDelete={onConfirmDelete} />}</div>
 }
 
@@ -247,7 +248,7 @@ function DocumentPicker({ books = BOOKS, title = '서류 추가하기', selected
   const [selected, setSelected] = useState(selectedIds)
   const visibleBooks = books.filter((book) => !query.trim() || book.title.includes(query.trim()))
   const toggle = (id) => setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
-  return <DialogShell title={title} onClose={onClose}><label className="rights-sheet-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="서류 이름을 검색해보세요" /></label><div className="rights-document-picker">{visibleBooks.map((book) => { const active = selected.includes(book.id); return <button key={book.id} type="button" className={active ? 'active' : ''} onClick={() => toggle(book.id)}><span className={`rights-mini-book rights-book-${book.tone}`}><img src={`${ASSET_ROOT}/${book.icon}`} alt="" /></span><span><strong>{book.title}</strong><small>{book.category} 서류</small></span><span className="rights-picker-check">{active && <Check size={14} />}</span></button> })}</div><button type="button" className="rights-sheet-primary" onClick={() => onSave(selected)}>선택한 서류 저장하기</button></DialogShell>
+  return <DialogShell title={title} onClose={onClose}><label className="rights-sheet-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="서류 이름을 검색해보세요" /></label><div className="rights-document-picker">{visibleBooks.map((book) => { const active = selected.includes(book.id); return <button key={book.id} type="button" className={active ? 'active' : ''} onClick={() => toggle(book.id)}><span className={`rights-mini-book rights-book-${book.tone}`}><Artwork src={`${ASSET_ROOT}/${book.icon}`} alt="" /></span><span><strong>{book.title}</strong><small>{book.category} 서류</small></span><span className="rights-picker-check">{active && <Check size={14} />}</span></button> })}</div><button type="button" className="rights-sheet-primary" onClick={() => onSave(selected)}>선택한 서류 저장하기</button></DialogShell>
 }
 
 function CreateCollectionDialog({ books = BOOKS, onClose, onCreate }) {
@@ -380,7 +381,7 @@ export function RightsCatalogPage({ onQuickExit }) {
     else setSavedDocumentIds((current) => current.filter((id) => id !== deleteTarget.id))
     setDeleteTarget(null)
   }
-  return <RightsShell title="내 서류함" onQuickExit={onQuickExit} backTo="/rights" showBack pageClass="rights-shelf-page"><div className="rights-library-switch" role="tablist" aria-label="내 서류함 보기"><button type="button" className={view === 'collections' ? 'active' : ''} onClick={() => changeView('collections')}>준비 책장</button><button type="button" className={view === 'documents' ? 'active' : ''} onClick={() => changeView('documents')}>보관 서류</button></div>{view === 'collections' ? <div className="rights-collection-toolbar"><span>책을 길게 누르면 삭제할 수 있어요.</span><button type="button" onClick={() => setDialog('collection')}><Plus size={17} /> 새 준비 책</button></div> : <FilterRow value={category} onChange={changeCategory} />}<section className="rights-bookshelf" aria-label={view === 'collections' ? '준비 책장' : '보관 서류 책장'}><img className="rights-bookshelf-bg" src={`${ASSET_ROOT}/rights-bookshelf.png`} alt="" /><div className="rights-shelf-grid">{view === 'collections' ? visibleItems.map((collection) => <CollectionBookCard key={collection.id} collection={collection} selectedForDelete={deleteTarget?.type === 'collection' && deleteTarget.id === collection.id} onLongPress={() => setDeleteTarget({ type: 'collection', id: collection.id, title: collection.title })} onCancelDelete={() => setDeleteTarget(null)} onConfirmDelete={deleteSelectedBook} onClick={() => { if (!deleteTarget) navigate(`/rights/documents?collection=${encodeURIComponent(collection.id)}`) }} />) : visibleItems.map((book) => <BookCard key={book.id} book={book} selectedForDelete={deleteTarget?.type === 'document' && deleteTarget.id === book.id} onLongPress={() => setDeleteTarget({ type: 'document', id: book.id, title: book.title })} onCancelDelete={() => setDeleteTarget(null)} onConfirmDelete={deleteSelectedBook} onClick={() => { if (!deleteTarget) navigate(`/rights/document/${book.id}`) }} />)}</div>{!visibleItems.length && <p className="rights-no-results">{view === 'collections' ? '아직 만든 준비 책이 없어요.' : '아직 보관한 서류가 없어요.'}</p>}</section><PageControls page={safePage} totalPages={totalPages} onChange={setPage} /><GovernmentBanner />{dialog === 'collection' && <CreateCollectionDialog books={books} onClose={() => setDialog(null)} onCreate={createCollection} />}</RightsShell>
+  return <RightsShell title="내 서류함" onQuickExit={onQuickExit} backTo="/rights" showBack pageClass="rights-shelf-page"><div className="rights-library-switch" role="tablist" aria-label="내 서류함 보기"><button type="button" className={view === 'collections' ? 'active' : ''} onClick={() => changeView('collections')}>준비 책장</button><button type="button" className={view === 'documents' ? 'active' : ''} onClick={() => changeView('documents')}>보관 서류</button></div>{view === 'collections' ? <div className="rights-collection-toolbar"><span>책을 길게 누르면 삭제할 수 있어요.</span><button type="button" onClick={() => setDialog('collection')}><Plus size={17} /> 새 준비 책</button></div> : <FilterRow value={category} onChange={changeCategory} />}<section className="rights-bookshelf" aria-label={view === 'collections' ? '준비 책장' : '보관 서류 책장'}><Artwork className="rights-bookshelf-bg" src={`${ASSET_ROOT}/rights-bookshelf.png`} alt="" /><div className="rights-shelf-grid">{view === 'collections' ? visibleItems.map((collection) => <CollectionBookCard key={collection.id} collection={collection} selectedForDelete={deleteTarget?.type === 'collection' && deleteTarget.id === collection.id} onLongPress={() => setDeleteTarget({ type: 'collection', id: collection.id, title: collection.title })} onCancelDelete={() => setDeleteTarget(null)} onConfirmDelete={deleteSelectedBook} onClick={() => { if (!deleteTarget) navigate(`/rights/documents?collection=${encodeURIComponent(collection.id)}`) }} />) : visibleItems.map((book) => <BookCard key={book.id} book={book} selectedForDelete={deleteTarget?.type === 'document' && deleteTarget.id === book.id} onLongPress={() => setDeleteTarget({ type: 'document', id: book.id, title: book.title })} onCancelDelete={() => setDeleteTarget(null)} onConfirmDelete={deleteSelectedBook} onClick={() => { if (!deleteTarget) navigate(`/rights/document/${book.id}`) }} />)}</div>{!visibleItems.length && <p className="rights-no-results">{view === 'collections' ? '아직 만든 준비 책이 없어요.' : '아직 보관한 서류가 없어요.'}</p>}</section><PageControls page={safePage} totalPages={totalPages} onChange={setPage} /><GovernmentBanner />{dialog === 'collection' && <CreateCollectionDialog books={books} onClose={() => setDialog(null)} onCreate={createCollection} />}</RightsShell>
 }
 
 export function RightsDocumentsPage({ onQuickExit }) {

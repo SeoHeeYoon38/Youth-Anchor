@@ -1,3 +1,4 @@
+import Artwork from '../components/Artwork.jsx'
 import { useMemo, useState } from 'react'
 import { ChevronRight, LocateFixed, MapPin, SlidersHorizontal, X } from 'lucide-react'
 import KakaoMap from '../components/KakaoMap.jsx'
@@ -40,7 +41,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
         </DragBackHeader>
 
         <div className={`map-search${searchQuery ? ' has-query' : ''}`}>
-          <img src="/figma/warm/map-search.svg" alt="" aria-hidden="true" />
+          <Artwork src="/figma/warm/map-search.svg" alt="" aria-hidden="true" />
           <span className="map-search-copy" aria-hidden="true">
             {highlightedLocationCopy.map((segment, index) => (
               segment === '서울시청' || segment === '쉼터'
@@ -141,7 +142,7 @@ export default function SheltersPage({ shelters, position, locationMessage, loca
             <div className="results-heading"><strong>가까운 쉼터</strong><span>{visibleShelters.length}곳</span></div>
             {visibleShelters.slice(0, 3).map((shelter) => (
               <button className="result-row group" key={shelter.id} onClick={() => onSelectShelter(shelter)}>
-                <img className="result-icon transition group-hover:scale-110" src="/icons/help/shelter-house.svg" alt="" />
+                <Artwork className="result-icon transition group-hover:scale-110" src="/icons/help/shelter-house.svg" alt="" />
                 <span className="result-copy"><strong>{shelter.name}</strong><small>{formatDistance(shelter.distance)} · {shelter.type} · {shelter.gender}</small></span>
                 <ChevronRight className="result-chevron" size={18} />
               </button>

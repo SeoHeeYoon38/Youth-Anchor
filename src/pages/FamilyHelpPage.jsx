@@ -1,3 +1,5 @@
+import OriginalSurface from '../components/OriginalSurface.jsx'
+import Artwork from '../components/Artwork.jsx'
 import { ChevronDown, ChevronRight, ExternalLink, MapPin, Phone, TriangleAlert } from 'lucide-react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import BottomNav from '../components/BottomNav.jsx'
@@ -93,15 +95,16 @@ const topics = [
 
 function TopicIcon({ topic }) {
   return <span className={`help-icon ${topic.tone}`} aria-hidden="true">
-    <img src={topic.artwork} alt="" />
+    <OriginalSurface /><Artwork src={topic.artwork} alt="" />
   </span>
 }
 
 function TopicLink({ topic, from }) {
   return (
     <Link className="family-topic" to={`/family-help/${topic.id}`} state={{ from }}>
+      <OriginalSurface ink=".family-topic-label, .lucide-chevron-right" />
       <TopicIcon topic={topic} />
-      <span>{topic.title}</span><ChevronRight size={17} aria-hidden="true" />
+      <span className="family-topic-label">{topic.title}</span><ChevronRight size={17} aria-hidden="true" />
     </Link>
   )
 }
@@ -149,7 +152,7 @@ export default function FamilyHelpPage({ onQuickExit }) {
         {topic ? <TopicGuide topic={topic} from={from} /> : (
           <>
             <div className="legal-picker-heading">
-              <img className="family-house-icon" src="/icons/help/family-house.svg" alt="" />
+              <Artwork className="family-house-icon" src="/icons/help/family-house.svg" alt="" />
               <div><h1>집에서 어떤 어려움을 겪고 있나요?</h1><p>지금 상황과 가까운 항목을 골라 주세요.</p></div>
             </div>
             <nav className="family-topic-list" aria-label="상황별 도움">

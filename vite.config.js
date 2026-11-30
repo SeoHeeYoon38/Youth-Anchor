@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { originalArt } from './scripts/original-art.mjs'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
@@ -15,6 +16,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
+    originalArt(),
     VitePWA({
       registerType: 'autoUpdate',
       devOptions: { enabled: true },
@@ -47,6 +49,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         importScripts: ['/push-sw.js'],
+        globIgnores: ['original-art/**'],
         globPatterns: ['**/*.{js,css,html,svg,woff2,png}']
       }
     })
