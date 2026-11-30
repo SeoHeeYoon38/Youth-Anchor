@@ -9,6 +9,7 @@ try {
   browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   const page = await browser.newPage({ userAgent: 'Mozilla/5.0 SamsungBrowser/31.0 Chrome/140.0 Mobile',
     viewport: {width:390,height:800}, reducedMotion:'reduce', serviceWorkers:'block' })
+  page.setDefaultTimeout(120_000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   // External fonts and map SDKs must not change or delay the reference screenshots.
@@ -37,6 +38,15 @@ try {
       return out
     }
   })
+  async function navigate(path) {
+    const options = {waitUntil:'domcontentloaded'}
+    try {
+      await page.goto(base + path, options)
+    } catch (error) {
+      if (!String(error).includes('ERR_NETWORK_IO_SUSPENDED')) throw error
+      await page.goto(base + path, options)
+    }
+  }
   async function toggle(on) {
     await page.evaluate(value => {window.darkSample=value; dispatchEvent(new Event('focus'))},on)
     if (on) await page.waitForFunction(() => document.querySelectorAll('[data-haven-paint]').length > 5)
@@ -59,8 +69,34 @@ try {
       return changed/(a.length/4)
     },[before.toString('base64'),after.toString('base64')])
   }
+  await navigate('/home')
+  await toggle(true)
+  for (const trigger of ['button.feature-tile-guide','button[aria-label="알림 안내"]','.shelter-card-warm']) {
+    const button=page.locator(trigger).first()
+    await button.waitFor()
+    await button.click()
+    const dialog=page.getByRole('dialog')
+    await dialog.locator('[data-haven-paint]').first().waitFor()
+    assert.ok(await dialog.getAttribute('data-haven-paint'))
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({state:'detached'})
+  }
+  for (const [path,trigger] of [['/support','.support-card'],['/rights/catalog','.rights-collection-toolbar button'],['/diary','.diary-calendar-card button.today']]) {
+    await navigate(path)
+    await toggle(true)
+    await page.locator(trigger).first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.locator('[data-haven-paint]').first().waitFor()
+    assert.ok(await dialog.getAttribute('data-haven-paint'), path)
+  }
+  await navigate('/shelters')
+  await toggle(true)
+  await page.locator('.fallback-markers .original-map-pin canvas').first().waitFor()
+  await toggle(false)
+  assert.equal(await page.locator('.original-map-pin').count(), 0)
+  console.log('Six dialogs and shelter pins: passed')
   for (const path of ['/support','/diary','/diary/new','/diary/checklist','/rights','/rights/catalog','/rights/documents','/rights/document/resident','/legal','/legal/chat','/family-help','/shelters','/shelters/status/seoul','/counseling-centers','/__internal/admin-notifications']) {
-    await page.goto(base + path)
+    await navigate(path)
     await page.locator('#root > :first-child').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
     const snap = async () => {
@@ -80,31 +116,6 @@ try {
     assert.ok(difference < .07, path + ' palette shifted ' + difference)
     await toggle(false)
   }
-  await page.goto(base + '/home')
-  await toggle(true)
-  for (const trigger of ['button.feature-tile-guide','button[aria-label="알림 안내"]','.shelter-card-warm']) {
-    const button=page.locator(trigger).first()
-    await button.waitFor()
-    await button.click()
-    const dialog=page.getByRole('dialog')
-    await dialog.locator('[data-haven-paint]').first().waitFor()
-    assert.ok(await dialog.getAttribute('data-haven-paint'))
-    await page.keyboard.press('Escape')
-    await dialog.waitFor({state:'detached'})
-  }
-  for (const [path,trigger] of [['/support','.support-card'],['/rights/catalog','.rights-collection-toolbar button'],['/diary','.diary-calendar-card button.today']]) {
-    await page.goto(base + path)
-    await toggle(true)
-    await page.locator(trigger).first().click()
-    const dialog = page.getByRole('dialog')
-    await dialog.locator('[data-haven-paint]').first().waitFor()
-    assert.ok(await dialog.getAttribute('data-haven-paint'), path)
-  }
-  await page.goto(base + '/shelters')
-  await toggle(true)
-  await page.locator('.fallback-markers .original-map-pin canvas').first().waitFor()
-  await toggle(false)
-  assert.equal(await page.locator('.original-map-pin').count(), 0)
   assert.deepEqual(errors,[])
 } finally {
   await browser?.close()
