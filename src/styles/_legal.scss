@@ -58,7 +58,7 @@
   transform: scale(1.06);
 }
 .legal-chat-shell > * { position: relative; z-index: 1; }
-.legal-chat-header { flex: 0 0 auto; }
+.legal-chat-shell .chat-header { flex: 0 0 auto; }
 .legal-chat-main { min-height: 0; padding: 0 20px 10px; display: flex; flex: 1 1 auto; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
 .legal-chat-main::-webkit-scrollbar { display: none; }
 .legal-chat-log { min-height: 0; padding: 18px 0 10px; flex: 1 0 auto; }

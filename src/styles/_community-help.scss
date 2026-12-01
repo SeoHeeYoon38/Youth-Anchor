@@ -141,7 +141,7 @@
 .shelter-status-list { display: grid; gap: 10px; padding: 0; list-style: none; }
 .shelter-status-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 15px; border: 1px solid #eadbc7; border-radius: 16px; background: #fffdf9; color: #50392b; }
 .shelter-status-list strong { grid-column: 1 / -1; overflow-wrap: anywhere; }
-.shelter-status-list span { font-size: 14px; }
+.shelter-status-list li > span { font-size: 14px; }
 .shelter-status-list b { border-radius: 12px; padding: 4px 9px; font-size: 12px; background: #f2e9df; color: #694d38; }
 .shelter-status-list b.can-enter { background: #e5efde; color: #3d6137; }
 

@@ -1,9 +1,12 @@
-import { Check, ChevronRight, ClipboardCheck, LockKeyhole, Navigation, Phone, Power } from 'lucide-react'
+import usePalettePaper from '../usePalettePaper.jsx'
+import OriginalSurface from '../components/OriginalSurface.jsx'
+import Artwork from '../components/Artwork.jsx'
+import { Check, ChevronRight, ClipboardCheck, Navigation, Phone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav.jsx'
 import FeatureHeader from '../components/FeatureHeader.jsx'
-import DragBackHeader from '../components/DragBackHeader.jsx'
+import ChatHeader from '../components/ChatHeader.jsx'
 import { fetchLegalTopic, fetchLegalTopics, fetchUserData, saveUserData } from '../api.js'
 import { addChecklistItems, mergeChecklists, readChecklist, writeChecklist } from '../checklistStore.js'
 
@@ -63,6 +66,7 @@ const LEGAL_CONVERSATIONS = {
 }
 
 function LegalShell({ title, onQuickExit, backTo, children }) {
+  const paper = usePalettePaper()
   const { pathname } = useLocation()
   const shellRef = useRef(null)
 
@@ -70,6 +74,7 @@ function LegalShell({ title, onQuickExit, backTo, children }) {
 
   return (
     <div className="feature-shell legal-shell plain-back-arrow" ref={shellRef}>
+      {paper}
       <FeatureHeader title={title} onQuickExit={onQuickExit} backTo={backTo} />
       <main className="legal-main">{children}</main>
       <BottomNav warm supportLast />
@@ -93,7 +98,7 @@ export function LegalHomePage({ onQuickExit }) {
     <LegalShell title="법률 상담" onQuickExit={onQuickExit} backTo="/home">
       <section className="legal-picker" aria-labelledby="legal-picker-title">
         <div className="legal-picker-heading">
-          <img className="legal-picker-symbol" src="/icons/help/scales.svg" alt="" />
+          <Artwork className="legal-picker-symbol" src="/icons/help/scales.svg" alt="" />
           <div className="legal-picker-intro">
             <h1 id="legal-picker-title">어떤 일이 있었는지 골라 주세요!</h1>
             <p>이름이나 학교는 말하지 않아도 괜찮아요</p>
@@ -102,7 +107,8 @@ export function LegalHomePage({ onQuickExit }) {
         <div className="legal-topic-list" aria-label="법률 상담 분야">
           {topics.map(({ id, title, description, icon, tone }) => (
             <button type="button" key={id} onClick={() => navigate('/legal/chat', { state: { topic: id } })}>
-              <span className={`legal-topic-icon ${tone}`}><img src={icon} alt="" /></span>
+              <OriginalSurface ink=".legal-topic-copy > *, .lucide-chevron-right" />
+              <span className={`legal-topic-icon ${tone}`}><OriginalSurface /><Artwork src={icon} alt="" /></span>
               <span className="legal-topic-copy"><strong>{title}</strong><small>{description}</small></span>
               <ChevronRight size={22} aria-hidden="true" />
             </button>
@@ -115,7 +121,7 @@ export function LegalHomePage({ onQuickExit }) {
 }
 
 function BotMessage({ children }) {
-  return <div className="legal-message-row bot"><img src="/figma/warm/chat-bear-face-cutout.png" alt="가온" /><div className="legal-bubble">{children}</div></div>
+  return <div className="legal-message-row bot"><Artwork src="/figma/warm/chat-bear-face-cutout.png" alt="가온" /><div className="legal-bubble">{children}</div></div>
 }
 
 function UserMessage({ children }) {
@@ -123,6 +129,7 @@ function UserMessage({ children }) {
 }
 
 export function LegalChatPage({ onQuickExit }) {
+  const paper = usePalettePaper()
   const navigate = useNavigate()
   const { state } = useLocation()
   const topicId = state?.topic || 'labor'
@@ -191,12 +198,8 @@ export function LegalChatPage({ onQuickExit }) {
 
   return (
     <div className="feature-shell legal-shell legal-chat-shell">
-      <DragBackHeader className="chat-header legal-chat-header" backTo="/legal">
-        <span className="chat-header-call-icon" aria-hidden="true"><Phone size={25} /></span>
-        <div><h1>{topic.title}</h1><span><i /> 온라인</span></div>
-        <button className="exit-compact" type="button" onClick={onQuickExit} aria-label="긴급 종료"><Power size={19} /> 긴급종료</button>
-      </DragBackHeader>
-      <div className="privacy-strip"><LockKeyhole size={17} /> 대화는 익명으로 임시 저장되며 긴급 종료 시 즉시 삭제돼요.</div>
+      {paper}
+      <ChatHeader title={topic.title} backTo="/legal" onQuickExit={onQuickExit} />
       <main className="legal-chat-main">
         <section className="legal-chat-log" aria-live="polite">
           {messages.map((message) => message.role === 'bot' ? <BotMessage key={message.id}><p>{message.text}</p>{message.steps && <ol>{message.steps.map((step) => <li key={step}>{step}</li>)}</ol>}</BotMessage> : <UserMessage key={message.id}>{message.text}</UserMessage>)}

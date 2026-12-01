@@ -1,10 +1,13 @@
+import usePalettePaper from '../usePalettePaper.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useOriginalColors } from '../originalColors.js'
+import { paintMapPin } from '../mapPinArt.js'
 import { DEFAULT_CENTER } from '../constants.js'
 import { KAKAO_MAP_APP_KEY, loadKakaoMaps } from '../loadKakaoMaps.js'
 import { MARKER_LEGEND, markerDescription, markerStyleFor } from '../shelterMarkers.js'
 
 /** 마커 DOM은 지도용과 미리보기용이 같은 모양이어야 해서 한 곳에서 만든다. */
-function createMarkerElement(shelter, onSelect, offset = { x: 0, y: 0 }) {
+function createMarkerElement(shelter, onSelect, offset, restore) {
   const style = markerStyleFor(shelter)
   const element = document.createElement('button')
   const pin = document.createElement('span')
@@ -18,12 +21,21 @@ function createMarkerElement(shelter, onSelect, offset = { x: 0, y: 0 }) {
   element.title = `${style.title} — ${markerDescription(style)}`
   pin.className = 'marker-pin'
   pin.dataset.symbol = style.symbol
+  if (restore) paintMapPin(pin, style.icon)
   label.className = 'marker-label'
   label.textContent = style.label
   element.append(pin, label)
   element.addEventListener('click', () => onSelect(shelter))
 
   return element
+}
+
+function PreviewPin({ style, restore }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (restore) return paintMapPin(ref.current, style.icon)
+  }, [restore, style.icon])
+  return <span ref={ref} className="marker-pin" data-symbol={style.symbol} />
 }
 
 function markerCoordinateKey(shelter) {
@@ -47,6 +59,8 @@ function spreadMarkerOffset(index, total) {
 }
 
 export default function KakaoMap({ position, shelters, searching, onSelectShelter }) {
+  const paper = usePalettePaper()
+  const restore = useOriginalColors()
   const mapElement = useRef(null)
   const mapInstance = useRef(null)
   const mapsApi = useRef(null)
@@ -120,10 +134,10 @@ export default function KakaoMap({ position, shelters, searching, onSelectShelte
     overlays.current = markerItems.map(({ shelter, offset }) => new maps.CustomOverlay({
       map,
       position: new maps.LatLng(shelter.lat, shelter.lng),
-      content: createMarkerElement(shelter, (item) => selectHandler.current?.(item), offset),
+      content: createMarkerElement(shelter, (item) => selectHandler.current?.(item), offset, restore),
       yAnchor: 1.12
     }))
-  }, [markerItems, status])
+  }, [markerItems, status, restore])
 
   // 검색어가 없을 때는 서울시청 또는 사용자가 선택한 내 위치를 기준으로 본다.
   useEffect(() => {
@@ -173,7 +187,8 @@ export default function KakaoMap({ position, shelters, searching, onSelectShelte
 
   return (
     <div className="map-wrap page-enter">
-      <div ref={mapElement} className="kakao-map" aria-label="카카오맵 청소년쉼터 지도" />
+      {paper}
+      <div ref={mapElement} className="kakao-map" data-restore-map-tiles={restore || undefined} aria-label="카카오맵 청소년쉼터 지도" />
       {status !== 'ready' && (
         <div className="map-fallback" role="status">
           <div className="fallback-markers" aria-label="쉼터 위치 미리보기">
@@ -187,25 +202,27 @@ export default function KakaoMap({ position, shelters, searching, onSelectShelte
                   aria-label={`${shelter.name} 상세 보기`}
                   title={`${style.title} — ${markerDescription(style)}`}
                 >
-                  <span className="marker-pin" data-symbol={style.symbol} />
+                  <PreviewPin style={style} restore={restore} />
                   <span className="marker-label">{style.label}</span>
                 </button>
               )
             })}
           </div>
           <div className="map-fallback-message">
+            {paper}
             <strong>{title}</strong>
             <p>아래 목록에서 가까운 쉼터를 확인할 수 있어요.</p>
-            {status === 'error' && <button type="button" onClick={() => { setStatus('loading'); setRetryToken((token) => token + 1) }}>다시 불러오기</button>}
+            {status === 'error' && <button type="button" onClick={() => { setStatus('loading'); setRetryToken((token) => token + 1) }}>{paper}<span>다시 불러오기</span></button>}
           </div>
         </div>
       )}
       <div className="map-legend" aria-label="마커 색상 기준">
+        {paper}
         <strong>머물 수 있는 기간</strong>
         <ul>
           {MARKER_LEGEND.map((item) => (
             <li key={item.type}>
-              <span className={`legend-dot legend-${item.tone}`} />
+              <span className={`legend-dot legend-${item.tone}`}>{paper}</span>
               <b>{item.title}</b>
               <small><em>{item.emphasis}</em>{' '}{item.description}</small>
             </li>

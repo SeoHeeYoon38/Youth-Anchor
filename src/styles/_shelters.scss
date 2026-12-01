@@ -313,7 +313,7 @@
 .route-shelters .shelter-card > strong { font-size: 14px; }
 .route-shelters .shelter-card > small { color: #8b7664; font-size: 11px; }
 .route-shelters .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
-.route-shelters .tag-row span { padding: 4px 7px; border-radius: 10px; background: #fff7ea; color: #947256; font-size: 9px; }
+.route-shelters .tag-row > span { padding: 4px 7px; border-radius: 10px; background: #fff7ea; color: #947256; font-size: 9px; }
 .route-shelters .availability { margin-top: auto; padding-top: 8px; border-top: 1px solid #f0dfc8; color: #e58123; font-size: 11px; }
 .route-shelters .empty-state { color: #9b7b60; }
 .route-shelters .empty-state strong { color: #4d3424; }
@@ -348,3 +348,11 @@
   .route-shelters .filter-row { gap: 6px; }
   .route-shelters .filter-row button { padding: 0 1px; font-size: 9px; }
 }
+
+// Samsung Internet dims raster images to roughly 70% in forced dark mode.
+// Restrict compensation to Kakao base tiles; pins and attribution have their own colors.
+[data-restore-map-tiles] img[src*="//mts.kakaocdn.net/api/v1/tile/"] { filter: brightness(1.43); }
+
+.counseling-pin { display: block; width: 36px; height: 48px; padding: 0; border: 0; background: transparent url('/icons/help/counseling-center-sprout.png') center / contain no-repeat; cursor: pointer; }
+.original-map-pin { background-image: none; }
+.original-map-pin > canvas { width: 100%; height: 100%; display: block; }

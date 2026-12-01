@@ -1,3 +1,5 @@
+import OriginalSurface from '../components/OriginalSurface.jsx'
+import Artwork from '../components/Artwork.jsx'
 import { useNavigate } from 'react-router-dom'
 
 const WARM_ASSET_ROOT = '/figma/warm'
@@ -35,20 +37,22 @@ export default function WelcomePage({ onQuickExit }) {
 
   return (
     <div className="welcome-screen page-enter">
+      <OriginalSurface ink=".welcome-brand strong, .welcome-copy > span, .welcome-copy h1, .welcome-copy p" />
       <header className="welcome-header">
         <div className="welcome-brand">
           <span className="welcome-brand-mark" aria-hidden="true">
-            <img src={`${WARM_ASSET_ROOT}/haven-house-only.png`} alt="" />
+            <Artwork src={`${WARM_ASSET_ROOT}/haven-house-only.png`} alt="" />
           </span>
           <strong>HAVEN</strong>
         </div>
         <div className="welcome-header-actions">
           <button className="welcome-bell" type="button" aria-label="알림 안내">
-            <img src={`${WARM_ASSET_ROOT}/welcome-bell.svg`} alt="" />
+            <OriginalSurface />
+            <Artwork src={`${WARM_ASSET_ROOT}/welcome-bell.svg`} alt="" />
           </button>
           <button className="welcome-exit" type="button" onClick={onQuickExit}>
-            <img src={`${WARM_ASSET_ROOT}/welcome-power.svg`} alt="" />
-            긴급종료
+            <Artwork src={`${WARM_ASSET_ROOT}/welcome-power.svg`} alt="" />
+            <OriginalSurface ink=".exit-label" /><span className="exit-label">긴급종료</span>
           </button>
         </div>
       </header>
@@ -78,7 +82,7 @@ export default function WelcomePage({ onQuickExit }) {
             />
           ))}
         </div>
-        <img
+        <Artwork
           className="welcome-mascot-image"
           src={`${WARM_ASSET_ROOT}/welcome-mascot.png`}
           alt="등불을 들고 반갑게 인사하는 가온"
@@ -86,7 +90,7 @@ export default function WelcomePage({ onQuickExit }) {
       </div>
 
       <button className="welcome-start transition active:scale-[0.98]" onClick={startHaven}>
-        Haven 시작하기
+        <OriginalSurface ink=".start-label" /><span className="start-label">Haven 시작하기</span>
       </button>
     </div>
   )
