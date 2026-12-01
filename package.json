@@ -12,6 +12,7 @@
     "start": "node --env-file-if-exists=.env server/index.js",
     "api": "node --env-file-if-exists=.env server/index.js",
     "build": "vite build",
+    "build:android": "vite build --mode android --outDir mobile/www",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:env": "node --env-file-if-exists=.env scripts/check-env.mjs",

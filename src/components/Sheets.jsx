@@ -162,7 +162,7 @@ export function GuideSheet({ onClose, onOpenNotices }) {
       <div className="guide-list">
         {guides.map(({ icon: Icon, title, copy }) => <div key={title}>{paper}<span>{paper}<Icon size={21} /></span><p><strong>{title}</strong><small>{copy}</small></p></div>)}
       </div>
-      <button className="primary-action full guide-notice-action" onClick={onOpenNotices}>{paper}<span>새 소식 알림 받기</span></button>
+      <button className="primary-action full guide-notice-action" onClick={onOpenNotices}>{paper}<span>{import.meta.env.MODE === 'android' ? '새 소식 보기' : '새 소식 알림 받기'}</span></button>
     </SheetFrame>
   )
 }
@@ -173,7 +173,7 @@ export function NoticeSheet({ notices = [], status, onSubscribe, onClose }) {
     <SheetFrame onClose={onClose} labelledBy="notice-title" className="notice-sheet">
       <div className="notice-heading">
         <span className="notice-bell" aria-hidden="true">{paper}<Bell size={32} /></span>
-        <div><span>알림 설정</span><h2 id="notice-title">필요한 소식만 받을게요</h2></div>
+        <div><span>{import.meta.env.MODE === 'android' ? '공지사항' : '알림 설정'}</span><h2 id="notice-title">{import.meta.env.MODE === 'android' ? '새 소식을 확인해요' : '필요한 소식만 받을게요'}</h2></div>
       </div>
       {notices.length > 0 ? (
         <div className="notice-list">
@@ -183,7 +183,7 @@ export function NoticeSheet({ notices = [], status, onSubscribe, onClose }) {
         <div className="notification-preview notice-empty">{paper}<p><strong>새 공지사항이 없어요</strong><span>관리자 공지나 긴급 지원 소식이 등록되면 이곳에 표시돼요.</span></p></div>
       )}
       {status && <p className="sheet-warning" role="status">{status}</p>}
-      <button className="primary-action full notice-subscribe" onClick={onSubscribe}>{paper}<span>새 소식 알림 받기</span></button>
+      {import.meta.env.MODE !== 'android' && <button className="primary-action full notice-subscribe" onClick={onSubscribe}>{paper}<span>새 소식 알림 받기</span></button>}
     </SheetFrame>
   )
 }

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { originalArt } from './scripts/original-art.mjs'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   server: {
     proxy: {
       '/api': {
@@ -18,6 +18,7 @@ export default defineConfig({
     react(),
     originalArt(),
     VitePWA({
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       devOptions: { enabled: true },
       includeAssets: ['favicon-32x32.png', 'apple-touch-icon.png', 'gaon-*.png', 'haven-2-5d-icons.png', 'icon-192x192.png', 'icon-512x512.png'],
@@ -54,4 +55,4 @@ export default defineConfig({
       }
     })
   ]
-})
+}))

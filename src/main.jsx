@@ -17,7 +17,13 @@ viewport?.addEventListener('resize', fitVisibleHeight)
 window.addEventListener('resize', fitVisibleHeight)
 window.addEventListener('pageshow', fitVisibleHeight)
 
-if ('serviceWorker' in navigator) {
+if (import.meta.env.MODE === 'android') {
+  const nativeApp = window.Capacitor?.Plugins?.App
+  nativeApp?.addListener('backButton', ({ canGoBack }) => {
+    if (canGoBack) window.history.back()
+    else nativeApp.exitApp()
+  })
+} else if ('serviceWorker' in navigator) {
   let reloading = false
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloading) return
