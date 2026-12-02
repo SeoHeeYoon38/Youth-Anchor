@@ -52,6 +52,8 @@
   color: #cf8129;
 }
 .chat-header .exit-compact {
+  position: relative;
+  isolation: isolate;
   min-width: 92px;
   height: 40px;
   padding: 0 14px;
@@ -66,6 +68,18 @@
   box-shadow: none;
   font-size: 12px;
   font-weight: 800;
+}
+.chat-exit-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .chat-exit-paper { display: none; }
 }
 .chat-bear-mascot { display: grid; place-items: center; flex: 0 0 auto; overflow: visible; }
 .chat-bear-mascot img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(104,61,38,.14)); }

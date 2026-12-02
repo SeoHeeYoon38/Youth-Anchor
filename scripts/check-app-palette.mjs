@@ -109,6 +109,19 @@ try {
   for (const path of ['/chat','/legal/chat']) {
     await navigate(path)
     await checkHeaderIcons(['.chat-header-call-icon','.chat-header .exit-compact','.privacy-strip'])
+    const exit = page.getByRole('button', {name:'긴급 종료'})
+    assert.ok(await exit.evaluate(async button => {
+      const face = button.querySelector('.chat-exit-paper')
+      button.focus()
+      for (let frame = 0; frame < 12; frame++) {
+        await new Promise(requestAnimationFrame)
+        const rgba = face.getContext('2d').getImageData(0, 0, 1, 1).data
+        if (!rgba.every(channel => channel === 255) || getComputedStyle(face).visibility !== 'visible') return false
+        if (/background|color|\ball\b/.test(getComputedStyle(button).transitionProperty)) return false
+      }
+      button.blur()
+      return true
+    }), path + ' emergency exit must keep its opaque white face')
     await checkPaper('.chat-header-call-icon', [255,230,167])
     await checkPaper('.chat-header i', [125,223,230])
     await page.locator(path === '/chat' ? '.chat-message-mascot canvas.original-art' : '.legal-message-row.bot canvas.original-art').first().waitFor()
